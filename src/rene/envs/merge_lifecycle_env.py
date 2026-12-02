@@ -19,7 +19,8 @@ from rene.agreements.communication import PEERS, CommunicationModel
 from rene.agreements.feasibility import FeasibilityResult, evaluate_feasibility
 from rene.agreements.protocol import create_accepted_agreement
 from rene.agreements.revision import RevisionSession
-from rene.agreements.state import AgreementState, ManagerAction
+from rene.agreements.state import BASE_ACTION_COUNT, AgreementState, ManagerAction
+from rene.agreements.yield_request import YieldRequestSession
 from rene.disturbances.base import DisturbanceState
 from rene.disturbances.braking import BrakingPulse
 from rene.disturbances.cut_in import CutInTrajectory
@@ -30,7 +31,7 @@ from rene.envs.geometry import (
     longitudinal_ttc,
     swept_overlap,
 )
-from rene.envs.manager_inputs import FEATURES, INPUT_VERSION, decode, encode
+from rene.envs.manager_inputs import FEATURES, decode, encode, input_version_for
 from rene.metrics.episode_metrics import EpisodeMetrics
 from rene.metrics.invalidity import InvalidityLedger
 from rene.safety.shield import ShieldDecision, apply_shield
@@ -95,7 +96,25 @@ DEFAULT_CONFIG: dict[str, Any] = {
     "cancel_retry_s": 0.1,
     "cancel_timeout_s": 3.0,
     "traffic_density": "medium",
+    # Post-freeze extension flags (December 2026). Every default reproduces the frozen
+    # simulator exactly; see docs/EXTENSION_HANDOFF.md section 3.
+    "partner_cost_weight": 0.0,  # idea 2: reward cost of holding a deal
+    "enable_yield_request": False,  # idea 3: REQUEST_YIELD action
+    "shield_mode": "nominal",  # idea 4: "late" shields only at tighter limits
+    "follower_courtesy_prob": 0.0,  # idea 6: follower sometimes yields to a fallback ego
+    "onboard_crosscheck": False,  # idea 6: onboard-measured front acceleration
 }
+
+# Extension constants (declared choices, docs/EXTENSION_HANDOFF.md).
+LATE_SHIELD_THRESHOLDS = {"min_gap_m": 6.0, "min_ttc_s": 1.0, "min_headway_s": 0.4}
+YIELD_REQUEST_MAX_DECEL_MPS2 = 3.0
+YIELD_REQUEST_MIN_SPEED_MPS = 12.0
+YIELD_REQUEST_EXTRA_MARGIN_M = 5.0
+YIELD_REQUEST_MAX_BEACON_AGE_S = 0.5
+COURTESY_MAX_DECEL_MPS2 = 1.5
+COURTESY_MIN_SPEED_MPS = 15.0
+COURTESY_SEED_OFFSET = 7919
+HARD_BRAKE_MPS2 = 1.5
 
 
 class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
@@ -153,7 +172,14 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         self.render_mode = render_mode
         if render_mode not in {None, "rgb_array"}:
             raise ValueError("supported render modes are None and 'rgb_array'")
-        self.action_space = spaces.Discrete(len(ManagerAction))
+        if self.config["shield_mode"] not in {"nominal", "late"}:
+            raise ValueError("shield_mode must be 'nominal' or 'late'")
+        if not 0.0 <= float(self.config["follower_courtesy_prob"]) <= 1.0:
+            raise ValueError("follower_courtesy_prob must be in [0, 1]")
+        if float(self.config["partner_cost_weight"]) < 0:
+            raise ValueError("partner_cost_weight must be nonnegative")
+        self.n_actions = BASE_ACTION_COUNT + int(bool(self.config["enable_yield_request"]))
+        self.action_space = spaces.Discrete(self.n_actions)
         self.observation_space = spaces.Box(-1.0, 1.0, shape=(len(FEATURES),), dtype=np.float32)
         self._episode_seed = 0
         self._episode_id = ""
@@ -236,6 +262,14 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         self._decision_log = []
         self._invalidity = InvalidityLedger()
         self._assessment_cache = None
+        # Extension state. The courtesy draw uses its own generator so self.np_random,
+        # and therefore every flag-off episode, is untouched.
+        self.follower_courteous = False
+        probability = float(self.config["follower_courtesy_prob"])
+        if probability > 0 and not self.config.get("_prediction_replica", False):
+            courtesy_rng = np.random.default_rng(self._episode_seed + COURTESY_SEED_OFFSET)
+            self.follower_courteous = bool(courtesy_rng.random() < probability)
+        self._front_accel_measured_mps2 = 0.0
 
         self.disturbance = DisturbanceState(
             disturbance_type=options.get("disturbance_type", self.config["disturbance_type"]),
@@ -311,7 +345,11 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             agreement_id=f"{self._episode_id}-agreement-0",
         )
         self.agreement.transition(AgreementState.EXECUTING, self.time_s)
-        self.metrics = EpisodeMetrics(episode_id=self._episode_id, seed=self._episode_seed)
+        self.metrics = EpisodeMetrics(
+            episode_id=self._episode_id,
+            seed=self._episode_seed,
+            input_version=input_version_for(self.config),
+        )
         if not self._slot_safe_for(planned_time + self.config["merge_stabilization_s"]):
             raise ValueError("initial accepted agreement does not have a safe moving target gap")
         self.agreement.feasible = self._feasibility().feasible
@@ -329,6 +367,12 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         self.revision_session = RevisionSession(self.communication.bus, self.agreement.agreement_id)
         self.communication.revision_session = self.revision_session
         self.revision_session.accept_peer = self._peer_timing_admission
+        self.yield_session = None
+        if self.config["enable_yield_request"]:
+            self.yield_session = YieldRequestSession(
+                self.communication.bus, self.agreement.agreement_id
+            )
+            self.communication.yield_session = self.yield_session
         self.agreement.message_count = 0  # Initial negotiation is an assumed fixture.
         observation = self._observation()
         return observation, self._info()
@@ -544,6 +588,13 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             return False
         return self.ramp_y_m > 1e-6 and self.ramp_x_m > self.rear_x_m
 
+    def _rear_yield_granted(self) -> bool:
+        """Extension: the rear peer has received the ego's yield request (physics truth)."""
+        session = getattr(self, "yield_session", None)
+        if self.config.get("_rear_yield_active", False):
+            return True  # Prediction replica told the ego holds an acknowledgement.
+        return session is not None and session.received_at_s is not None
+
     def _rear_following_accel(self, dt):
         cooperating = self._rear_cooperating()
         # Without an agreement the rear peer is ordinary traffic and closes up.
@@ -551,22 +602,56 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             self.rear_x_m, self.rear_speed_mps, dt, close_gap=not cooperating
         )
         if cooperating:
-            # Virtual leader: keep a safe following gap behind the ego's projection on
-            # the lane, so the reserved slot stays open from the rear while the ego
-            # adjusts (standard cooperative-merging gap creation).
-            ego = VehicleBody(
-                self.ramp_x_m, 0.0, self.config["vehicle_length_m"], self.config["vehicle_width_m"]
+            granted = self._rear_yield_granted()
+            max_decel = (
+                YIELD_REQUEST_MAX_DECEL_MPS2
+                if granted
+                else self.config["rear_cooperation_max_decel_mps2"]
             )
-            yield_accel = self._following_accel(
-                self.rear_x_m, self.rear_speed_mps, dt, leader=(ego, self.ramp_speed_mps)
+            min_speed = (
+                YIELD_REQUEST_MIN_SPEED_MPS
+                if granted
+                else self.config["rear_cooperation_min_speed_mps"]
             )
-            # Courtesy is bounded: comfortable braking only, and never below a floor
-            # speed (the rear peer will not stop on the freeway for a ramp vehicle).
-            yield_accel = max(yield_accel, -self.config["rear_cooperation_max_decel_mps2"])
-            if self.rear_speed_mps <= self.config["rear_cooperation_min_speed_mps"]:
-                yield_accel = max(yield_accel, 0.0)
-            accel = min(accel, yield_accel)
+            accel = min(
+                accel,
+                self._yield_accel(
+                    self.rear_x_m,
+                    self.rear_speed_mps,
+                    dt,
+                    max_decel,
+                    min_speed,
+                    YIELD_REQUEST_EXTRA_MARGIN_M if granted else 0.0,
+                ),
+            )
         return accel
+
+    def _yield_accel(self, x_m, speed_mps, dt, max_decel, min_speed, margin_m=0.0):
+        # Virtual leader: keep a safe following gap behind the ego's projection on
+        # the lane, so the reserved slot stays open from the rear while the ego
+        # adjusts (standard cooperative-merging gap creation).
+        ego = VehicleBody(
+            self.ramp_x_m - margin_m,
+            0.0,
+            self.config["vehicle_length_m"],
+            self.config["vehicle_width_m"],
+        )
+        yield_accel = self._following_accel(x_m, speed_mps, dt, leader=(ego, self.ramp_speed_mps))
+        # Courtesy is bounded: comfortable braking only, and never below a floor
+        # speed (the rear peer will not stop on the freeway for a ramp vehicle).
+        yield_accel = max(yield_accel, -max_decel)
+        if speed_mps <= min_speed:
+            yield_accel = max(yield_accel, 0.0)
+        return yield_accel
+
+    def _follower_yielding(self) -> bool:
+        """Extension: a courteous follower yields to a fallback ego beside and ahead of it."""
+        if not self.follower_courteous or self.follower_x_m is None:
+            return False
+        if not self.fallback_active or self.ramp_y_m <= 1e-6 or self.ramp_x_m <= self.follower_x_m:
+            return False
+        behind = [body for body, _ in self._lane_traffic() if body.x <= self.ramp_x_m]
+        return bool(behind) and abs(behind[0].x - self.follower_x_m) < 1e-9
 
     def _natural_headway_s(self) -> float:
         return float(self.config["natural_headway_s"][self._traffic_density])
@@ -713,9 +798,11 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             )
         )
 
-    def _feasibility(self):
+    def _feasibility(self, thresholds: dict | None = None):
+        """Truth-based agreement feasibility; ``thresholds`` only for the late shield."""
         if self._true_slot_occupied():
             return FeasibilityResult(False, "target_slot_occupied")
+        limits = thresholds or self.config
         return evaluate_feasibility(
             gap_m=min(self.front_clearance_m, self.rear_clearance_m),
             ttc_s=self.target_slot_ttc_s,
@@ -724,10 +811,27 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
                 self.config["ramp_end_m"] - self.ramp_x_m if self.ramp_y_m > 0.0 else 0.0
             ),
             speed_mps=self.ramp_speed_mps,
-            min_gap_m=self.config["min_gap_m"],
-            min_ttc_s=self.config["min_ttc_s"],
-            min_headway_s=self.config["min_headway_s"],
+            min_gap_m=limits["min_gap_m"],
+            min_ttc_s=limits["min_ttc_s"],
+            min_headway_s=limits["min_headway_s"],
         )
+
+    def _shield_feasibility(self):
+        if self.config["shield_mode"] == "late":
+            return self._feasibility(LATE_SHIELD_THRESHOLDS)
+        return self._feasibility()
+
+    def yield_request_allowed(self) -> bool:
+        """Extension mask for REQUEST_YIELD (same rule for PPO and the matched rule)."""
+        if self.yield_session is None or self.yield_session.requested or self.canceled:
+            return False
+        if self.agreement.state not in {AgreementState.ACCEPTED, AgreementState.EXECUTING}:
+            return False
+        if self.agreement.renegotiation_count >= self.config["max_renegotiations"]:
+            return False
+        if self.revision_session.state == "pending" or self.ramp_y_m <= 1e-6:
+            return False
+        return self.communication.ages(self.time_s)[PEERS[1]] <= YIELD_REQUEST_MAX_BEACON_AGE_S
 
     def _renegotiation_feasible(self, action: ManagerAction) -> bool:
         if action.family != "renegotiate":
@@ -753,18 +857,26 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         candidate check says they are feasible; next-gap and order-swap never (not
         modeled). Rules use the same feasibility flags, so masking adds no information.
         """
-        mask = np.zeros(len(ManagerAction), dtype=bool)
+        mask = np.zeros(self.n_actions, dtype=bool)
         mask[ManagerAction.CONTINUE] = True
         mask[ManagerAction.CANCEL] = True
         for action in (ManagerAction.RENEGOTIATE_DELAY, ManagerAction.RENEGOTIATE_ADVANCE):
             mask[action] = self._renegotiation_feasible(action)
+        if self.n_actions > ManagerAction.REQUEST_YIELD:
+            mask[ManagerAction.REQUEST_YIELD] = self.yield_request_allowed()
         return mask
 
     def step(self, action: int) -> tuple[np.ndarray, float, bool, bool, dict[str, Any]]:
+        if not 0 <= int(action) < self.n_actions:
+            raise ValueError(f"action {action} outside the action space")
         requested = ManagerAction(int(action))
         decision_time_s = self.time_s
         decision_inputs = decode(self._observation())
         feasibility = self._feasibility()
+        # Only the shield may use the late thresholds; logs and inputs stay nominal.
+        shield_feasibility = (
+            self._shield_feasibility() if self.config["shield_mode"] != "nominal" else feasibility
+        )
         if self.agreement.state == AgreementState.CANCELED:
             shield = ShieldDecision(
                 requested,
@@ -775,7 +887,7 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         else:
             renegotiation_feasible = self._renegotiation_feasible(requested)
             shield = apply_shield(
-                requested, feasibility, renegotiation_feasible=renegotiation_feasible
+                requested, shield_feasibility, renegotiation_feasible=renegotiation_feasible
             )
         applied = shield.applied
         self.agreement.last_requested_action = requested
@@ -786,11 +898,14 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         self._interval_sent_before = self.communication.counts()["sent"]
         self._apply_lifecycle_action(applied)
         reward_components = self._simulate_interval()
-        reward = float(sum(reward_components.values()))
-        self.metrics.total_reward += reward
-
         terminated = self.completed or self.collision or self.ramp_end_violation
         truncated = self.time_s >= self.config["duration_s"] - 1e-9 and not terminated
+        weight = float(self.config["partner_cost_weight"])
+        if weight > 0 and (terminated or truncated) and self.metrics.completion_mode != "agreement":
+            # Idea 2: a deal that did not end in an agreement merge wasted all its yield.
+            reward_components["partner"] -= weight * 0.5 * self.metrics.rear_yield_s
+        reward = float(sum(reward_components.values()))
+        self.metrics.total_reward += reward
         if truncated and self.agreement.state not in {
             AgreementState.CANCELED,
             AgreementState.COMPLETED,
@@ -837,11 +952,21 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             }:
                 self.agreement.transition(AgreementState.CANCELED, self.time_s)
             self.revision_session.abort(self.time_s)
+            if self.yield_session is not None:
+                self.yield_session.release(self.time_s)
             self.canceled = True
             self.fallback_active = True
             self.metrics.canceled = True
             self.communication.session.request(self.time_s)
             self.communication.advance(self.time_s, lambda at: self._beacon_payloads())
+            return
+        if action == ManagerAction.REQUEST_YIELD:
+            if self.yield_request_allowed():
+                # Counts toward max_renegotiations; the agreement itself is unchanged.
+                self.agreement.renegotiation_count += 1
+                self.metrics.yield_requested = True
+                self.yield_session.request(self.time_s)
+                self.communication.advance(self.time_s, lambda at: self._beacon_payloads())
             return
         if action.family != "renegotiate":
             return
@@ -907,6 +1032,9 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             "override": 0.0,
             "comfort": 0.0,
         }
+        weight = float(self.config["partner_cost_weight"])
+        if weight > 0:
+            components["partner"] = 0.0
         substeps = max(1, round(self.config["decision_interval_s"] / self.config["dt_s"]))
         for _ in range(substeps):
             if self.time_s >= self.config["duration_s"] - 1e-9:
@@ -917,7 +1045,24 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             self.disturbance.update(self.time_s, self.np_random)
             self._apply_disturbance()
             payloads_before = self._beacon_payloads()
+            cooperating = self._rear_cooperating()
+            rear_before = self.rear_speed_mps
+            follower_before = self.follower_speed_mps if self.follower_x_m is not None else None
             self._advance_vehicles(dt)
+            # Partner cost (measured always; in the reward only with partner_cost_weight).
+            shed = max(rear_before - self.rear_speed_mps, 0.0)
+            self.metrics.rear_yield_s += dt if cooperating else 0.0
+            self.metrics.rear_speed_shed_mps += shed
+            self.metrics.rear_min_speed_mps = min(
+                self.metrics.rear_min_speed_mps, self.rear_speed_mps
+            )
+            self.metrics.rear_hard_brake_s += dt if dt > 0 and shed / dt > HARD_BRAKE_MPS2 else 0.0
+            if follower_before is not None:
+                self.metrics.follower_speed_shed_mps += max(
+                    follower_before - self.follower_speed_mps, 0.0
+                )
+            if weight > 0:
+                components["partner"] -= weight * (0.5 * dt * cooperating + 0.2 * shed)
             self.time_s += dt
             payloads_after = self._beacon_payloads()
 
@@ -1043,6 +1188,17 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             if self.follower_x_m is not None
             else 0.0
         )
+        if self.follower_courteous and self._follower_yielding():
+            follower_accel = min(
+                follower_accel,
+                self._yield_accel(
+                    self.follower_x_m,
+                    self.follower_speed_mps,
+                    dt,
+                    COURTESY_MAX_DECEL_MPS2,
+                    COURTESY_MIN_SPEED_MPS,
+                ),
+            )
         next_gap = self.fallback_active and self.config["fallback_next_gap"]
         target_speed = self.config["desired_speed_mps"]
         aligned = self._gap_alignment_speed() if next_gap else None
@@ -1234,12 +1390,15 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         self._last_accel = self.ramp_accel_mps2
         self.ramp_speed_mps = max(0.0, self.ramp_speed_mps + self.ramp_accel_mps2 * dt)
         self.ramp_x_m += self.ramp_speed_mps * dt
+        front_before = self.front_speed_mps
         if self.braking_pulse is None:
             self.front_x_m += self.front_speed_mps * dt
         else:
             self.front_x_m, self.front_speed_mps = self.braking_pulse.advance(
                 self.front_x_m, self.front_speed_mps, self.time_s, dt
             )
+        # Onboard estimate (onboard_crosscheck): front speed change over this substep.
+        self._front_accel_measured_mps2 = (self.front_speed_mps - front_before) / dt if dt else 0.0
         rear_before = self.rear_speed_mps
         self.rear_speed_mps = max(0.0, rear_before + rear_accel * dt)
         self.rear_x_m += (rear_before + self.rear_speed_mps) * dt / 2
@@ -1380,17 +1539,28 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             "delay_completion_s": 0.0,
             "proposal_pending": float(self.revision_session.state == "pending"),
         }
+        if self.config["onboard_crosscheck"]:
+            # Onboard radar cross-check: the measured front acceleration replaces the
+            # received (delayed, lossy) one whenever the true front vehicle is in range.
+            front_body = VehicleBody(self.front_x_m, 0.0, length, width)
+            if self._within_sensor_range(front_body):
+                values["front_accel_mps2"] = self._front_accel_measured_mps2
         if not self.config.get("_prediction_replica", False):
             from rene.agreements.candidates import timing_candidates
             from rene.prediction.rollouts import STATUS_CODES, predict
 
             snapshot = decode(encode(values))
             # Predictions see exactly the same clipping/float32 precision as PPO.
-            key = tuple(snapshot.values())
+            # The ego knows its yield request took effect once it is acknowledged.
+            acknowledged = (
+                self.yield_session is not None and self.yield_session.acknowledged_at_s is not None
+            )
+            config = {**self.config, "_rear_yield_active": True} if acknowledged else self.config
+            key = (*snapshot.values(), acknowledged)
             if self._assessment_cache is None or self._assessment_cache[0] != key:
-                keep = predict(snapshot, self.config)
-                fallback = predict(snapshot, self.config, fallback=True)
-                candidates = timing_candidates(snapshot, self.config)
+                keep = predict(snapshot, config)
+                fallback = predict(snapshot, config, fallback=True)
+                candidates = timing_candidates(snapshot, config)
                 fields = {
                     "keep_status": STATUS_CODES[keep.status],
                     "keep_completion_s": keep.completion_s or 0,
@@ -1423,7 +1593,10 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
             "episode_id": self._episode_id,
             "time_s": self.time_s,
             "manager_inputs": values,
-            "input_version": INPUT_VERSION,
+            "input_version": input_version_for(self.config),
+            "yield_request_allowed": (
+                self.yield_request_allowed() if self.yield_session is not None else False
+            ),
             "physics_version": "step3c6-timing-execution-v1",
             "agreement_state": self.agreement.state.value,
             "agreement_feasible": estimated.feasible,  # Received-data estimate, not truth.
@@ -1447,6 +1620,10 @@ class MergeLifecycleEnv(gym.Env[np.ndarray, int]):
         self.communication.bus.log("episode_terminal", self.time_s, protocol_state=session.state)
         self.metrics.merge_completion_time_s = self.time_s if self.completed else 0.0
         self.metrics.failed_agreement_duration_s = self._invalidity.total_s
+        deal = self.metrics.completion_mode == "agreement" and self.metrics.completed_merge
+        self.metrics.wasted_yield_s = 0.0 if deal else self.metrics.rear_yield_s
+        if self.yield_session is not None:
+            self.metrics.yield_received = self.yield_session.received_at_s is not None
         # No end-of-episode feasibility proxy: a decision-time counterfactual is required.
 
     def render(self) -> np.ndarray | None:

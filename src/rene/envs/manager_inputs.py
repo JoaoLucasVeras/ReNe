@@ -71,6 +71,11 @@ FEATURES = (
 )
 
 
+def input_version_for(config: dict) -> str:
+    """Same features; '-xc' marks the onboard cross-checked front acceleration."""
+    return INPUT_VERSION + ("-xc" if config.get("onboard_crosscheck", False) else "")
+
+
 def encode(values: dict) -> np.ndarray:
     return np.array(
         [

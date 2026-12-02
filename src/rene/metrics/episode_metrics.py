@@ -30,7 +30,17 @@ class EpisodeMetrics:
     failed_agreement_duration_s: float = 0.0
     unnecessary_cancellation: bool | None = None
     cancellation_label_status: str = "counterfactual_not_implemented"
-    metrics_version: str = "event-accounting-v2"
+    metrics_version: str = "event-accounting-v3"
+    # v3 (extension): what holding the agreement cost the partners. Measured only; they
+    # enter the reward only when partner_cost_weight > 0.
+    rear_yield_s: float = 0.0
+    wasted_yield_s: float = 0.0
+    rear_speed_shed_mps: float = 0.0
+    rear_hard_brake_s: float = 0.0
+    rear_min_speed_mps: float = float("inf")
+    follower_speed_shed_mps: float = 0.0
+    yield_requested: bool = False
+    yield_received: bool = False
     renegotiation_attempts: int = 0
     renegotiation_successes: int = 0
     shield_overrides: int = 0

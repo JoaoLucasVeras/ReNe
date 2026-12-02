@@ -1,3 +1,4 @@
+from rene.agreements.state import BASE_ACTION_COUNT
 from rene.envs.merge_lifecycle_env import MergeLifecycleEnv
 from rene.envs.scenarios import TrainingScenarios
 
@@ -102,7 +103,7 @@ def test_action_mask_matches_shared_feasibility_flags():
         assert not mask[ManagerAction.RENEGOTIATE_SWAP_ORDER]
         assert mask[ManagerAction.RENEGOTIATE_ADVANCE] == (values["advance_feasible"] > 0.5)
         assert mask[ManagerAction.RENEGOTIATE_DELAY] == (values["delay_feasible"] > 0.5)
-        assert mask.dtype == np.bool_ and mask.shape == (len(ManagerAction),)
+        assert mask.dtype == np.bool_ and mask.shape == (BASE_ACTION_COUNT,) == (6,)
 
 
 def test_masked_random_actions_never_trigger_infeasible_renegotiation_override():

@@ -250,6 +250,7 @@ class CommunicationModel:
         self.time_s = 0.0
         self.cache: dict[str, Message] = {}
         self.revision_session = None
+        self.yield_session = None  # Extension (enable_yield_request); None when off.
 
     def bootstrap(self, payloads: dict[str, dict]):
         """Assumed last received states at acceptance, not simulated negotiation."""
@@ -273,6 +274,9 @@ class CommunicationModel:
             and self.revision_session is not None
         ):
             self.revision_session.receive(message)
+            return
+        if message.kind in {"yield_request", "yield_ack"} and self.yield_session is not None:
+            self.yield_session.receive(message)
             return
         if message.kind != "beacon":
             self.session.receive(message)
@@ -312,6 +316,8 @@ class CommunicationModel:
                 self.session.deadline_s,
                 self.revision_session.next_retry_s if self.revision_session else inf,
                 self.revision_session.deadline_s if self.revision_session else inf,
+                self.yield_session.next_retry_s if self.yield_session else inf,
+                self.yield_session.deadline_s if self.yield_session else inf,
             )
             if at > until_s + 1e-9:
                 break
@@ -323,6 +329,8 @@ class CommunicationModel:
             self.session.tick(at)
             if self.revision_session:
                 self.revision_session.tick(at)
+            if self.yield_session:
+                self.yield_session.tick(at)
             if self._beacon_index * self.beacon_interval_s <= at + 1e-9:
                 payloads = sample(at)
                 for peer in PEERS:

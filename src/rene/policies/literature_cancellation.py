@@ -79,3 +79,17 @@ class MatchedHeuristic(PaperCancelMergeAdapted):
         if reference.status != "SAFE_COMPLETION" or best_time + 0.05 < reference.completion_s:
             return best_action
         return baseline
+
+
+class MatchedHeuristicYield(MatchedHeuristic):
+    """Extension rule: like matched_heuristic, but asks the rear peer to yield (when the
+    environment allows it, the same mask PPO sees) wherever the published rule would cancel.
+    """
+
+    def act(self, observation, info):
+        action = super().act(observation, info)
+        if action == ManagerAction.CANCEL and info.get("yield_request_allowed", False):
+            values = decode(observation)
+            if values["local_canceled"] < 0.5:
+                return ManagerAction.REQUEST_YIELD
+        return action

@@ -32,6 +32,7 @@ from rene.envs.merge_lifecycle_env import MergeLifecycleEnv
 from rene.evaluation.manifest import build_manifest, reset_options
 from rene.policies.rule_based import make_manager
 from rene.utils.configuration import load_yaml
+from rene.utils.provenance import source_fingerprint
 
 FROZEN_GLOB = "*20261119*/episodes.csv"
 _STATE: dict = {}
@@ -126,6 +127,7 @@ def run_scenario(scenario: dict) -> dict:
         "shield_overrides": metrics["shield_overrides"],
         "near_collision": bool(metrics["near_collision"]),
         "min_ttc_s": metrics["min_ttc_s"],
+        "total_reward": metrics["total_reward"],
         **log,
         "wasted_yield_s": 0.0 if deal else log["rear_yield_s"],
     }
@@ -143,13 +145,18 @@ def main() -> None:
     parser.add_argument("--hard-brake", type=float, default=1.5)
     parser.add_argument("--output", default="results/raw/partner_cost")
     parser.add_argument("--final", default="results/raw/final")
+    parser.add_argument("--env-overrides", default="",
+                        help="YAML whose 'environment' keys override the evaluation config; "
+                             "outcomes are then expected to differ from the frozen run")
     args = parser.parse_args()
     if args.manager == "learned" and not args.model:
         parser.error("--model is required for a learned manager")
 
     run = load_yaml(args.config)
     env_data = load_yaml(run["env_config"])
-    base = env_data.get("environment", {})
+    base = dict(env_data.get("environment", {}))
+    if args.env_overrides:
+        base.update(load_yaml(args.env_overrides).get("environment", {}))
     manifest = build_manifest(env_data.get("grid", {}), list(run["experiment"]["seeds"]))
     if args.ramps:
         ramps = {float(r) for r in args.ramps.split(",")}
@@ -175,18 +182,28 @@ def main() -> None:
     # Reproduction check against the frozen final evaluation.
     frozen = pd.concat([pd.read_csv(p) for p in Path(args.final).glob(FROZEN_GLOB)])
     frozen = frozen[(frozen.manager == args.manager) & (frozen.training_seed == training_seed)]
-    joined = frame.merge(frozen[["scenario_id", "completed_merge", "completion_mode"]],
+    joined = frame.merge(frozen[["scenario_id", "completed_merge", "completion_mode",
+                                 "total_reward"]],
                          on="scenario_id", suffixes=("", "_frozen"))
     mismatches = int(((joined.completed_merge != joined.completed_merge_frozen.astype(bool))
                       | (joined.completion_mode != joined.completion_mode_frozen)).sum())
 
     name = args.manager if training_seed < 0 else f"learned-seed-{training_seed}"
-    tag = "sample" if args.limit else "full"
+    tag = ("sample" if args.limit else "full") + ("-override" if args.env_overrides else "")
     out = Path(args.output) / f"{name}-{tag}-{time.strftime('%Y%m%dT%H%M%S')}"
     out.mkdir(parents=True, exist_ok=True)
     frame.to_csv(out / "partner_cost.csv", index=False)
     check = {"rows": len(frame), "matched_frozen_rows": len(joined),
-             "outcome_mismatches": mismatches, "elapsed_s": round(elapsed, 1)}
+             "outcome_mismatches": mismatches, "elapsed_s": round(elapsed, 1),
+             "reward_mismatches": int(((joined.total_reward - joined.total_reward_frozen).abs()
+                                         > 1e-6).sum()),
+             "env_overrides": args.env_overrides or None,
+             "source_fingerprint": source_fingerprint()}
+    if args.env_overrides:
+        # A changed world is not a reproduction; report the differences as a transfer check.
+        check["outcome_differences_vs_frozen"] = check.pop("outcome_mismatches")
+        check["reward_differences_vs_frozen"] = check.pop("reward_mismatches")
+        check["reproduction_check"] = "not_applicable_env_overrides"
     (out / "reproduction_check.json").write_text(json.dumps(check, indent=2), encoding="utf-8")
     cols = ["rear_yield_s", "wasted_yield_s", "rear_speed_shed_mps", "rear_hard_brake_s",
             "follower_speed_shed_mps", "shield_overrides"]

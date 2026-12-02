@@ -1,0 +1,2 @@
+# Keep simulator sources byte-identical across platforms (source_fingerprint hashes raw bytes).
+src/**/*.py text eol=lf

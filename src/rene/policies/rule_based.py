@@ -52,6 +52,10 @@ class HeuristicRenegotiationManager(RuleCancelManager):
 
 
 def make_manager(name: str) -> Manager:
+    if name == "matched_heuristic_yield":
+        from rene.policies.literature_cancellation import MatchedHeuristicYield
+
+        return MatchedHeuristicYield()
     if name in {"paper_cancel_merge_adapted", "matched_heuristic"}:
         from rene.policies.literature_cancellation import MatchedHeuristic, PaperCancelMergeAdapted
 

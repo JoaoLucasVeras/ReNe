@@ -22,7 +22,8 @@ def apply_shield(
     *,
     renegotiation_feasible: bool,
 ) -> ShieldDecision:
-    if action == ManagerAction.CONTINUE and not feasibility.feasible:
+    # A yield request (extension) keeps the agreement, so it is shielded like continue.
+    if action in (ManagerAction.CONTINUE, ManagerAction.REQUEST_YIELD) and not feasibility.feasible:
         return ShieldDecision(action, ManagerAction.CANCEL, True, feasibility.reason)
     if action.family == "renegotiate" and not renegotiation_feasible:
         return ShieldDecision(action, ManagerAction.CANCEL, True, "counterproposal_infeasible")

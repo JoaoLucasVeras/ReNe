@@ -14,7 +14,7 @@ from stable_baselines3.common.env_util import make_vec_env
 from stable_baselines3.common.vec_env import DummyVecEnv, SubprocVecEnv, VecNormalize
 
 import rene  # noqa: F401
-from rene.envs.manager_inputs import FEATURES, INPUT_VERSION
+from rene.envs.manager_inputs import FEATURES, input_version_for
 from rene.envs.scenarios import TRAINING_RAMP_ENDS_M, TrainingScenarios
 from rene.utils.configuration import load_yaml
 from rene.utils.provenance import source_fingerprint
@@ -59,10 +59,16 @@ def main() -> None:
         raise SystemExit(f"Refusing to overwrite existing model: {output}; choose a new output_dir")
     output.mkdir(parents=True, exist_ok=True)
     config = env_config(load_yaml(run["env_config"]))
+    # Extension E1: optional decision-critical curriculum (development-seed oracle).
+    curriculum = None
+    if exp.get("curriculum"):
+        curriculum = json.loads(Path(exp["curriculum"]).read_text(encoding="utf-8"))["conditions"]
 
     def factory():
         env = gym.make("ReNeMergeLifecycle-v0", config=config)
-        return TrainingScenarios(env) if exp.get("sample_scenarios", False) else env
+        if not exp.get("sample_scenarios", False):
+            return env
+        return TrainingScenarios(env, condition_weights=curriculum)
 
     torch.set_num_threads(int(exp.get("torch_threads", 1)))
     backend = SubprocVecEnv if exp.get("vec_backend") == "subproc" else DummyVecEnv
@@ -80,7 +86,7 @@ def main() -> None:
     model.save(output / "model")
     vec.save(output / "vec_normalize.pkl")
     metadata = {
-        "input_version": INPUT_VERSION,
+        "input_version": input_version_for(config),
         "features": len(FEATURES),
         "source_fingerprint": source_fingerprint(),
         "seed": seed,

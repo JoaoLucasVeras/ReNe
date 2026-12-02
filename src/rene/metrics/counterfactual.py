@@ -11,7 +11,10 @@ def cancellation_snapshot(sim, action):
     action = ManagerAction(int(action))
     cancels = (
         action == ManagerAction.CANCEL
-        or (action == ManagerAction.CONTINUE and not sim._feasibility().feasible)
+        or (
+            action in (ManagerAction.CONTINUE, ManagerAction.REQUEST_YIELD)
+            and not sim._shield_feasibility().feasible
+        )
         or (action.family == "renegotiate" and not sim._renegotiation_feasible(action))
     )
     return deepcopy(sim) if cancels else None

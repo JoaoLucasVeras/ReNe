@@ -34,12 +34,29 @@ def ramp_role(ramp_end_m: float) -> str:
     return "unlisted"
 
 
+CURRICULUM_SHARE = 0.5  # E1: share of episodes drawn from the decision-critical list
+
+
 class TrainingScenarios(gym.Wrapper):
-    def __init__(self, env, ramp_ends_m=TRAINING_RAMP_ENDS_M):
+    def __init__(self, env, ramp_ends_m=TRAINING_RAMP_ENDS_M, condition_weights=None):
         super().__init__(env)
         if not ramp_ends_m or EVALUATION_ONLY_RAMP_ENDS_M & {float(r) for r in ramp_ends_m}:
             raise ValueError("training ramp lengths must exclude evaluation-only lengths")
         self.ramp_ends_m = tuple(float(r) for r in ramp_ends_m)
+        # Extension E1: list of {"condition": {...reset options...}, "weight": w}. None
+        # keeps the frozen sampling (and the random stream) exactly.
+        self.conditions = None
+        if condition_weights is not None:
+            entries = [e for e in condition_weights if float(e["weight"]) > 0]
+            if not entries:
+                raise ValueError("curriculum needs at least one positive weight")
+            for entry in entries:
+                ramp = float(entry["condition"].get("ramp_end_m", self.ramp_ends_m[0]))
+                if ramp in EVALUATION_ONLY_RAMP_ENDS_M:
+                    raise ValueError("curriculum may not use evaluation-only ramp lengths")
+            weights = np.array([float(e["weight"]) for e in entries])
+            self.conditions = [dict(e["condition"]) for e in entries]
+            self.condition_p = weights / weights.sum()
 
     def reset(self, *, seed=None, options=None):
         if seed is not None or not hasattr(self, "_scenario_rng"):
@@ -54,6 +71,9 @@ class TrainingScenarios(gym.Wrapper):
             "disturbance_trigger_s": float(rng.choice([3.5, 5, 6.5])),
             "ramp_end_m": float(rng.choice(self.ramp_ends_m)),
         }
+        if self.conditions is not None and rng.random() < CURRICULUM_SHARE:
+            index = int(rng.choice(len(self.conditions), p=self.condition_p))
+            self.last_scenario.update(self.conditions[index])
         self.last_scenario.update(options or {})
         if float(self.last_scenario["ramp_end_m"]) in EVALUATION_ONLY_RAMP_ENDS_M:
             raise ValueError("evaluation-only ramp length requested during training")

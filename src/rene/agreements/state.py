@@ -23,10 +23,18 @@ class ManagerAction(IntEnum):
     RENEGOTIATE_ADVANCE = 3
     RENEGOTIATE_NEXT_GAP = 4
     RENEGOTIATE_SWAP_ORDER = 5
+    # Extension (enable_yield_request): ask the rear peer for a larger opening. Only in
+    # the action space when the flag is on; the frozen space stays Discrete(6).
+    REQUEST_YIELD = 6
 
     @property
     def family(self) -> str:
+        if self.value == 6:
+            return "request_yield"
         return "renegotiate" if self.value >= 2 else self.name.lower()
+
+
+BASE_ACTION_COUNT = 6
 
 
 LEGAL_TRANSITIONS: dict[AgreementState, set[AgreementState]] = {
