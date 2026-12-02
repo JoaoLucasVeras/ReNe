@@ -34,16 +34,19 @@ from rene.utils.configuration import load_yaml
 from rene.utils.provenance import source_fingerprint
 
 ACTIVE = {AgreementState.ACCEPTED, AgreementState.EXECUTING, AgreementState.RENEGOTIATING}
-ALTERNATIVES = (
-    ManagerAction.CANCEL,
-    ManagerAction.RENEGOTIATE_DELAY,
-    ManagerAction.RENEGOTIATE_ADVANCE,
-)
 FAMILY = {
     ManagerAction.CANCEL: "cancel",
     ManagerAction.RENEGOTIATE_DELAY: "timing",
     ManagerAction.RENEGOTIATE_ADVANCE: "timing",
 }
+# Every other action the environment unmasks (for example an extension action) is
+# tried too and reported under "other".
+
+
+def family(action: ManagerAction) -> str:
+    return FAMILY.get(action, "other")
+
+
 MODE_NAME = {0: "unsafe", 1: "no_merge", 2: "fallback", 3: "agreement"}
 
 _BASE_CONFIG: dict = {}
@@ -73,7 +76,7 @@ def _init(base_config: dict) -> None:
 def run_scenario(scenario: dict) -> dict:
     env = MergeLifecycleEnv(config=_BASE_CONFIG)
     env.reset(seed=scenario["seed"], options=reset_options(scenario))
-    best = {"all": (-1, None, None), "cancel": (-1, None, None), "timing": (-1, None, None)}
+    best = {key: (-1, None, None) for key in ("all", "cancel", "timing", "other")}
     decisions = alternatives = unsafe_alternatives = 0
     step = 0
     done = False
@@ -82,13 +85,14 @@ def run_scenario(scenario: dict) -> dict:
         if env.agreement.state in ACTIVE and not env.canceled:
             decisions += 1
             mask = env.action_masks()
-            for action in ALTERNATIVES:
-                if not mask[action]:
+            for index, allowed in enumerate(mask):
+                action = ManagerAction(index)
+                if not allowed or action == ManagerAction.CONTINUE:
                     continue
                 rank = outcome_rank(finish(deepcopy(env), action))
                 alternatives += 1
                 unsafe_alternatives += rank == 0
-                for key in ("all", FAMILY[action]):
+                for key in ("all", family(action)):
                     if rank > best[key][0]:
                         best[key] = (rank, action.name, step)
         _, _, terminated, truncated, info = env.step(int(ManagerAction.CONTINUE))
@@ -140,7 +144,7 @@ def summarize(rows: pd.DataFrame, final_dir: Path | None) -> dict:
             "never_cancel_merge": float((frame.base_rank >= 2).mean()),
             "never_cancel_deal": float((frame.base_rank == 3).mean()),
         }
-        for key in ("all", "cancel", "timing"):
+        for key in ("all", "cancel", "timing", "other"):
             out[f"oracle_{key}_merge"] = float((frame[f"oracle_{key}_rank"] >= 2).mean())
             out[f"oracle_{key}_deal"] = float((frame[f"oracle_{key}_rank"] == 3).mean())
         out["scenarios_with_headroom"] = float((frame.oracle_all_rank > frame.base_rank).mean())
@@ -182,6 +186,10 @@ def main() -> None:
     parser.add_argument("--config", default="configs/experiments/final_eval.yaml")
     parser.add_argument("--ramps", default="260,270,280,290,300,320",
                         help="comma-separated ramp lengths (decision-window ramps by default)")
+    parser.add_argument("--seeds", default="",
+                        help="comma-separated seeds (default: the frozen test seeds 1001-1005)")
+    parser.add_argument("--env-overrides", default="",
+                        help="YAML file whose 'environment' keys override the evaluation config")
     parser.add_argument("--limit", type=int, help="first N scenarios only (timing runs)")
     parser.add_argument("--workers", type=int, default=8)
     parser.add_argument("--output", default="results/raw/oracle")
@@ -191,8 +199,12 @@ def main() -> None:
 
     run = load_yaml(args.config)
     env_data = load_yaml(run["env_config"])
-    base = env_data.get("environment", {})
-    manifest = build_manifest(env_data.get("grid", {}), list(run["experiment"]["seeds"]))
+    base = dict(env_data.get("environment", {}))
+    if args.env_overrides:
+        base.update(load_yaml(args.env_overrides).get("environment", {}))
+    seeds = ([int(x) for x in args.seeds.split(",")] if args.seeds
+             else list(run["experiment"]["seeds"]))
+    manifest = build_manifest(env_data.get("grid", {}), seeds)
     ramps = {float(r) for r in args.ramps.split(",")}
     manifest = [s for s in manifest if s.get("ramp_end_m") in ramps]
     if args.limit:
@@ -217,6 +229,8 @@ def main() -> None:
         seconds_per_episode=round(elapsed / max(len(frame), 1), 3),
         workers=args.workers,
         ramps=sorted(ramps),
+        seeds=seeds,
+        env_overrides=args.env_overrides or None,
         source_fingerprint=source_fingerprint(),
     )
     (out / "summary.json").write_text(json.dumps(report, indent=2), encoding="utf-8")
@@ -224,7 +238,7 @@ def main() -> None:
     print(f"{len(frame)} episodes in {elapsed:.0f} s ({report['seconds_per_episode']} s/episode,"
           f" {args.workers} workers)")
     print(f"never-cancel  merge {o['never_cancel_merge']:.1%}  deal {o['never_cancel_deal']:.1%}")
-    for key in ("all", "cancel", "timing"):
+    for key in ("all", "cancel", "timing", "other"):
         print(f"oracle {key:6} merge {o[f'oracle_{key}_merge']:.1%}"
               f"  deal {o[f'oracle_{key}_deal']:.1%}")
     print(f"scenarios with headroom {o['scenarios_with_headroom']:.1%}")
