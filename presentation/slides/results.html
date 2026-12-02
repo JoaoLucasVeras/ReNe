@@ -1,0 +1,31 @@
+<section id="results">
+<p class="eyebrow">4 · FINAL RESULTS</p>
+<h2>PPO beats the published rule,<br>but not the simplest one</h2>
+<div style="display:flex; gap:64px; align-items:flex-end; flex:1">
+<div class="col" style="gap:12px; width:900px">
+<div class="track" style="height:280px; gap:40px; padding:0 16px">
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:90px; gap:8px"><p class="val">49.1</p><div class="bar" style="width:90px; height:237px; background:#DDD8CC"></div></div><div class="col" style="width:90px; gap:8px"><p class="val">41.5</p><div class="bar" style="width:90px; height:200px; background:#5B6B86"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:90px; gap:8px"><p class="val">49.1</p><div class="bar" style="width:90px; height:237px; background:#DDD8CC"></div></div><div class="col" style="width:90px; gap:8px"><p class="val" style="color:#A94E17">40.0</p><div class="bar hot" style="width:90px; height:193px"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:90px; gap:8px"><p class="val">49.1</p><div class="bar" style="width:90px; height:237px; background:#DDD8CC"></div></div><div class="col" style="width:90px; gap:8px"><p class="val">38.3</p><div class="bar" style="width:90px; height:185px; background:#5B6B86"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:90px; gap:8px"><p class="val">49.1</p><div class="bar" style="width:90px; height:237px; background:#DDD8CC"></div></div><div class="col" style="width:90px; gap:8px"><p class="val">38.3</p><div class="bar" style="width:90px; height:185px; background:#5B6B86"></div></div></div>
+</div>
+<div style="display:flex; gap:40px; padding:0 16px">
+<p class="lbl" style="width:188px">B1 never cancel</p>
+<p class="lbl" style="width:188px; color:#A94E17"><b>B4 PPO</b></p>
+<p class="lbl" style="width:188px">B2 published rule</p>
+<p class="lbl" style="width:188px">B3 timing rule</p>
+</div>
+<p class="small">% of 7,680 test scenarios: <b>light</b> = merge completed (any way) · <b>dark</b> = completed through the original deal</p>
+</div>
+<div class="col" style="flex:1; gap:24px">
+<div class="card" style="flex:none"><p class="tag">PPO − B2</p><p class="num-sm orange">+1.6 pts</p><p class="small">95% CI [+0.4, +2.8]: significantly better</p></div>
+<div class="card" style="flex:none"><p class="tag">PPO − B1</p><p class="num-sm">−1.5 pts</p><p class="small">95% CI [−2.7, −0.4]: significantly worse</p></div>
+<p class="small"><b>0</b> collisions and <b>0</b> ramp-end failures for every manager.</p>
+</div>
+</div>
+<aside>So, the big result. The light bars show whether the car merged at all, and you’ll notice they’re identical: 49.1 percent for every single manager.
+
+The darker bars show how often it merged through the original deal. Never-cancel keeps the most, at 41.5 percent. PPO comes in at 40. The published rule and the timing rule are at 38.3.
+
+So PPO does beat the published rule, by about 1.6 points, and that’s statistically significant. But it’s also significantly worse than just never cancelling. And not one manager caused a collision.</aside>
+</section>

@@ -1,0 +1,23 @@
+<section id="setup">
+<p class="eyebrow">4 · EXPERIMENTS</p>
+<h2>A controlled, paired test on seeds nobody had seen</h2>
+<div class="row">
+<div class="col" style="flex:1"><p class="num">192</p><p class="small">conditions per seed</p></div>
+<div class="col" style="flex:1"><p class="num">8</p><p class="small">ramp lengths, 280 m held out</p></div>
+<div class="col" style="flex:1"><p class="num">5</p><p class="small">reserved test seeds</p></div>
+<div class="col" style="flex:1.4"><p class="num orange">7,680</p><p class="small">episodes per manager (38,400 for five PPO models)</p></div>
+</div>
+<table class="facts">
+<tr><th style="width:30%">Factor</th><th>Values</th></tr>
+<tr><td>Traffic density</td><td>Low, medium, high</td></tr>
+<tr><td>V2X delay and loss</td><td>0, 100, 300, 500 ms × 0, 5, 10, 20% loss</td></tr>
+<tr><td>Disturbance</td><td>None, braking, cut-in, intent mismatch</td></tr>
+<tr><td>Ramp length</td><td>Train 260–300 m · held-out 280 m · edge 320 m · controls 240 and 400 m</td></tr>
+</table>
+<p class="small"><b>Fairness:</b> baselines, reward and protocol frozen before the test seeds were run; every manager sees the identical scenarios, compared pair by pair with 95% bootstrap intervals.</p>
+<aside>To test them fairly, I built a big grid of scenarios: light, medium and heavy traffic, different amounts of message delay and loss, and every type of disturbance. That’s 192 combinations, each run at eight ramp lengths, on five random seeds that nobody had touched during development.
+
+That works out to 7,680 episodes per manager, and over 38,000 for the five PPO models together.
+
+One ramp length, 280 meters, was never used in training, so it’s a true held-out test. And everything was locked in before I ran these seeds, so I couldn’t tweak anything after seeing the results.</aside>
+</section>

@@ -1,0 +1,26 @@
+<section id="problem">
+<p class="eyebrow">1 · APPLICATION AND PROBLEM</p>
+<h2>An accepted merge deal can go wrong before the car merges</h2>
+<div style="position:relative; width:1664px; height:250px">
+<div style="position:absolute; left:0; top:20px; width:1664px; height:120px; background:#3A4356; border-radius:8px"></div>
+<div style="position:absolute; left:0; top:148px; width:1180px; height:72px; background:#5C667D; border-radius:8px"></div>
+<div style="position:absolute; left:600px; top:48px; width:400px; height:64px; border:3px dashed #F0965A; border-radius:8px; box-sizing:border-box"></div>
+<div style="position:absolute; left:440px; top:58px; width:130px; height:44px; background:#4E86E8; border-radius:8px"></div>
+<div style="position:absolute; left:1030px; top:58px; width:130px; height:44px; background:#4E86E8; border-radius:8px"></div>
+<div style="position:absolute; left:740px; top:162px; width:130px; height:44px; background:#E07A35; border-radius:8px"></div>
+<p style="position:absolute; left:610px; top:64px; width:380px; font-size:24px; font-weight:600; color:#F6F4EE; text-align:center">agreed gap</p>
+<p style="position:absolute; left:1200px; top:164px; width:460px; font-size:24px; color:#4A5568">ramp ends: merge or stop</p>
+<p style="position:absolute; left:0; top:226px; width:1100px; font-size:24px; color:#4A5568"><span style="color:#A94E17"><b>Orange:</b></span> merging car · <span style="color:#2B5FB8"><b>Blue:</b></span> partners that accepted the deal over V2X</p>
+</div>
+<div class="row">
+<div class="card"><h3>The front partner brakes</h3><p class="small">The agreed gap shrinks after the deal was accepted.</p></div>
+<div class="card"><h3>A human driver cuts in</h3><p class="small">A car that is not part of the deal takes the gap.</p></div>
+<div class="card"><h3>Intent mismatch</h3><p class="small">The partner slows down but keeps broadcasting the old plan.</p></div>
+</div>
+<p class="small"><b>Constraints:</b> safety first (12 m gap, 2 s time-to-collision) · 0–500 ms V2X delay, up to 20% packet loss · one decision per second · a finite ramp.</p>
+<aside>So let’s make that concrete. The orange car is on the on-ramp. The two blue cars are on the freeway, and they’ve already agreed, over V2X, to open up that gap for it.
+
+Now, three things can go wrong. The car in front can brake, and the gap shrinks. A human driver who isn’t part of the deal can cut right into it. Or, the sneaky one: the front car slows down but keeps broadcasting its old plan, so on paper everything still looks fine.
+
+And all of this happens with messages that can arrive late or not at all, one decision per second, and a ramp that eventually runs out.</aside>
+</section>

@@ -1,0 +1,17 @@
+<section id="insights">
+<p class="eyebrow">5 · KEY INSIGHTS AND NEGATIVE RESULTS</p>
+<h2>What failed, why, and how we found out</h2>
+<div style="display:grid; grid-template-columns:repeat(2, 1fr); gap:32px; flex:1">
+<div class="card"><p class="step">1</p><h3>The disturbance decides, not the manager</h3><p class="small">Merges complete 100% with no disturbance, 62.5% under intent mismatch, 29.6% under braking, 4.2% under a cut-in, identically for B1–B4.</p></div>
+<div class="card"><p class="step">2</p><h3>Cancelling early never added a merge</h3><p class="small">It only turns a deal merge into a fallback or a failure, so never-cancel keeps the most deals.</p></div>
+<div class="card"><p class="step">3</p><h3>PPO learned something real, not enough</h3><p class="small">On average it beats the published rule but stays below the simplest one; the five models range from 38.1% to 41.2%.</p></div>
+<div class="card"><p class="step">4</p><h3>Measurement beat training curves</h3><p class="small">Shield dominance, a free head start and worthless deals were each found by a controlled measurement, not by reward.</p></div>
+</div>
+<aside>So what did I actually learn? First, whether a car merges is decided by what goes wrong, not by who’s managing the deal. With no disturbance it always works; with a cut-in, almost never.
+
+Second, in this setup, cancelling early never earned an extra merge. It just swapped a deal merge for a solo one, or for no merge at all.
+
+Third, PPO did learn something real. It beat the published rule, just not the simplest one.
+
+And the biggest lesson for me: every major problem I found came from careful measurement. The training curves looked great the whole time. The always-cancel model actually had the highest reward.</aside>
+</section>

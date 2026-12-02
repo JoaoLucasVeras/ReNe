@@ -1,0 +1,18 @@
+<section id="landscape">
+<p class="eyebrow">2 · EXISTING APPROACHES</p>
+<h2>Existing work decides whether to agree, not how to manage the deal afterwards</h2>
+<div class="row" style="flex:1">
+<div class="card"><p class="tag">NEGOTIATION</p><h3>Conflict-analysis negotiation</h3><p class="small">Bounded-motion feasibility decides whether to accept a request.</p><p class="small" style="color:#6B7280">Wang et al., IEEE IV 2024</p></div>
+<div class="card"><p class="tag">ACCEPTANCE</p><h3>Utility-based acceptance</h3><p class="small">Agreement phase and acceptance utility in congested traffic.</p><p class="small" style="color:#6B7280">Iwashina et al., IPSJ JIP 2024</p></div>
+<div class="card accent"><p class="tag">CANCELLATION · OUR B2 BASELINE</p><h3>Maneuver cancellation</h3><p class="small">Fixed rule: cancel when the maneuver loses its benefit; resend until acknowledged.</p><p class="small" style="color:#6B7280">Molina-Masegosa et al., IEEE VTC 2026-Spring</p></div>
+</div>
+<div class="card" style="flex:none; background:#14213D; border:none; flex-direction:row; align-items:center; gap:24px">
+<x-icon name="Lightbulb" style="color:#F0965A; width:48px; height:48px"></x-icon>
+<p class="lead" style="color:#F6F4EE">Gap: every approach is a fixed rule. None learns when to keep, cancel or revise a deal that is already in progress.</p>
+</div>
+<aside>So what’s already out there? Most of the research focuses on the handshake itself. Wang and colleagues use conflict analysis to decide whether a merge request is even feasible. Iwashina’s group looks at when a car should accept a request in heavy traffic.
+
+The closest thing to my project is a 2026 paper by Molina-Masegosa and colleagues, which adds a rule for cancelling a maneuver once it stops paying off. I adapted that rule and used it as one of my baselines.
+
+What I noticed is that every one of these is a fixed rule. Nobody had tried learning how to manage a deal after it’s already been accepted.</aside>
+</section>

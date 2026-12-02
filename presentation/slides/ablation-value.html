@@ -1,0 +1,15 @@
+<section id="ablation-value">
+<p class="eyebrow">4 · ABLATION 3 · WHAT AN AGREEMENT IS WORTH</p>
+<h2>If keeping the deal is worth nothing, PPO learns to cancel it</h2>
+<div class="row" style="flex:1">
+<div class="card accent"><p class="tag">PPO PILOT · NO COOPERATION</p><p class="num-sm orange">768/768</p><p class="small">validation episodes cancelled; 0 deals kept, yet 344 merges vs 299 for B2.</p><p class="small" style="margin-top:auto"><b>Cause:</b> the accepted deal changed nothing physically.</p></div>
+<div class="card blue"><p class="tag blue">COOPERATIVE REAR PARTNER</p><p class="num-sm blue">232 vs 220</p><p class="small">deals kept by PPO vs B2 once the rear partner yields only while the deal holds.</p><p class="small" style="margin-top:auto"><b>Effect:</b> learning now has something to manage.</p></div>
+<div class="card"><p class="tag">B3 TIMING HEURISTIC</p><p class="num-sm">2,304/2,304</p><p class="small">episodes where B3 moved the merge 1 s earlier at t = 0, before any disturbance.</p><p class="small" style="margin-top:auto"><b>Fix:</b> removed the free head start; B3 now equals B2.</p></div>
+</div>
+<p class="small">All three changes were made on development seeds, before the baselines were frozen and before any test seed was run.</p>
+<aside>The next surprise came from the learned model itself. My first PPO runs cancelled every single deal, 768 out of 768, and still merged more cars than the published rule. That sounds like a win, but it really meant the deal was worthless: the partner cars weren’t doing anything differently once they’d agreed.
+
+So I made the car behind actually make room, but only while the deal is active. After that, PPO kept 232 deals, compared to 220 for the published rule.
+
+I also caught B3 cheating a little. It was asking to merge early in every single episode, before anything had gone wrong. Once I removed that free head start, it behaved exactly like B2. And all of this happened before I locked anything in.</aside>
+</section>

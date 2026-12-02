@@ -1,0 +1,30 @@
+<section id="compute">
+<p class="eyebrow">4 · RESOURCE TRADE-OFF</p>
+<h2>For this small network, the CPU trained faster than the GPU</h2>
+<div style="display:flex; gap:96px; align-items:flex-end; flex:1">
+<div class="col" style="gap:12px">
+<p class="small">Training throughput, transitions per second</p>
+<div class="track" style="height:360px; gap:96px; padding:0 16px">
+<div style="display:flex; gap:12px; align-items:flex-end"><div class="col" style="width:110px; gap:8px"><p class="val">143</p><div class="bar hot" style="width:110px; height:215px"></div></div><div class="col" style="width:110px; gap:8px"><p class="val">123</p><div class="bar grey" style="width:110px; height:185px"></div></div></div>
+<div style="display:flex; gap:12px; align-items:flex-end"><div class="col" style="width:110px; gap:8px"><p class="val">198</p><div class="bar hot" style="width:110px; height:297px"></div></div><div class="col" style="width:110px; gap:8px"><p class="val">176</p><div class="bar grey" style="width:110px; height:264px"></div></div></div>
+<div style="display:flex; gap:12px; align-items:flex-end"><div class="col" style="width:110px; gap:8px"><p class="val">208</p><div class="bar hot" style="width:110px; height:312px"></div></div><div class="col" style="width:110px; gap:8px"><p class="val">182</p><div class="bar grey" style="width:110px; height:273px"></div></div></div>
+</div>
+<div style="display:flex; gap:96px; padding:0 16px">
+<p class="lbl" style="width:232px">4 workers</p>
+<p class="lbl" style="width:232px">8 workers</p>
+<p class="lbl" style="width:232px">12 workers</p>
+</div>
+<p class="small"><span style="color:#A94E17"><b>■ CPU</b></span> (Ryzen 7 3700X) · <span style="color:#7A7466"><b>■ GPU</b></span> (RTX 3060 Ti)</p>
+</div>
+<div class="col" style="flex:1; gap:40px; padding-bottom:48px">
+<div class="col" style="gap:4px"><p class="num-sm orange">CPU, 8 workers</p><p class="small">chosen: the simulator, not the network, is the bottleneck</p></div>
+<div class="col" style="gap:4px"><p class="num-sm">~106k steps</p><p class="small">where validation plateaued in the pilot</p></div>
+<div class="col" style="gap:4px"><p class="num-sm">300k × 5</p><p class="small">training steps per model × independent seeds</p></div>
+</div>
+</div>
+<aside>A quick note on compute. I assumed the GPU would train faster, but I benchmarked it anyway, and the CPU actually won at every setting.
+
+That’s because the network is tiny. Most of the time goes into running the simulator, not the neural net, so the GPU doesn’t have much to speed up.
+
+So I trained on the CPU with eight parallel workers. In my pilot, performance leveled off around 100,000 steps, so I gave each final model 300,000 steps for some breathing room, and trained five of them with different seeds.</aside>
+</section>

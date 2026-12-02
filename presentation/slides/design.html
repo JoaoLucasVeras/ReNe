@@ -1,0 +1,27 @@
+<section id="design">
+<p class="eyebrow">3 · WHAT WE BUILT</p>
+<h2>One pipeline, where only the decision maker changes</h2>
+<div style="display:flex; align-items:stretch; gap:12px">
+<div class="node in" style="--i:0"><p class="nt">Simulator</p><p class="nd">On-ramp merge, 3 traffic densities</p></div>
+<x-shape kind="arrow-right" style="background:#A94E17; width:48px; height:24px; align-self:center"></x-shape>
+<div class="node in" style="--i:1"><p class="nt">V2X channel</p><p class="nd">Delay, loss, timestamps</p></div>
+<x-shape kind="arrow-right" style="background:#A94E17; width:48px; height:24px; align-self:center"></x-shape>
+<div class="node in" style="--i:2"><p class="nt">Shared inputs</p><p class="nd">58 features + rollout prediction</p></div>
+<x-shape kind="arrow-right" style="background:#A94E17; width:48px; height:24px; align-self:center"></x-shape>
+<div class="node mgr in" style="--i:3"><p class="nt">Agreement manager</p><p class="nd">B1–B4: continue, cancel, ±1 s</p></div>
+<x-shape kind="arrow-right" style="background:#A94E17; width:48px; height:24px; align-self:center"></x-shape>
+<div class="node in" style="--i:4"><p class="nt">Safety shield</p><p class="nd">Gap, TTC and headway limits</p></div>
+<x-shape kind="arrow-right" style="background:#A94E17; width:48px; height:24px; align-self:center"></x-shape>
+<div class="node in" style="--i:5"><p class="nt">Driving controller</p><p class="nd">Same for every manager</p></div>
+</div>
+<div class="row" style="flex:1; align-items:flex-end">
+<div class="card"><h3>Same inputs for all</h3><p class="small">Every manager sees the same 58 received values, so differences come only from the decision.</p></div>
+<div class="card"><h3>Shield always on</h3><p class="small">No manager can buy performance with risk; unsafe choices are overridden.</p></div>
+<div class="card"><h3>Received data only</h3><p class="small">Managers act on delayed, lossy V2X messages, never on ground truth.</p></div>
+</div>
+<aside>Here’s what I built. Think of it like an assembly line. The simulator creates the merge, the V2X channel delivers messages with realistic delays and drops, and then every manager gets the exact same 58 pieces of information, including a quick prediction of whether the deal is going to work out.
+
+The manager in the middle is the only thing I swap out. After it, there’s a safety shield that overrides anything unsafe, and the same driving controller for everyone.
+
+I set it up this way on purpose: if one manager does better, it’s because it made better decisions, not because it saw more or took more risk.</aside>
+</section>

@@ -1,0 +1,39 @@
+<section id="ablation-ramp">
+<p class="eyebrow">4 · ABLATION 2 · RAMP LENGTH</p>
+<h2>Decisions only matter on 260–300 m ramps</h2>
+<p class="small">Share of development scenarios (972 per length) where the published rule (B2) ends differently from never cancelling (B1)</p>
+<div style="display:flex; gap:64px; align-items:flex-end">
+<div class="col" style="gap:12px">
+<div class="track" style="height:380px; gap:28px; padding:0 8px">
+<div class="col" style="width:120px; gap:8px"><p class="val">0%</p><div class="bar grey" style="height:4px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">3.9%</p><div class="bar blue" style="height:117px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">4.6%</p><div class="bar blue" style="height:138px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">8.1%</p><div class="bar hot" style="height:243px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">10.7%</p><div class="bar blue" style="height:321px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">10.8%</p><div class="bar blue" style="height:324px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">2.6%</p><div class="bar grey" style="height:78px"></div></div>
+<div class="col" style="width:120px; gap:8px"><p class="val">0%</p><div class="bar grey" style="height:4px"></div></div>
+</div>
+<div style="display:flex; gap:28px; padding:0 8px">
+<p class="lbl" style="width:120px">240 m<br>control</p>
+<p class="lbl" style="width:120px">260 m<br>train</p>
+<p class="lbl" style="width:120px">270 m<br>train</p>
+<p class="lbl" style="width:120px; color:#A94E17"><b>280 m<br>held-out</b></p>
+<p class="lbl" style="width:120px">290 m<br>train</p>
+<p class="lbl" style="width:120px">300 m<br>train</p>
+<p class="lbl" style="width:120px">320 m<br>edge</p>
+<p class="lbl" style="width:120px">400 m<br>control</p>
+</div>
+</div>
+<div class="col" style="flex:1; gap:24px; padding-bottom:80px">
+<p class="small" style="font-size:28px"><b>Too short:</b> no gap is reachable once trouble is visible.</p>
+<p class="small" style="font-size:28px"><b>Too long:</b> even a late cancel reaches a fallback.</p>
+<p class="small" style="font-size:28px"><b>Cut-ins</b> never leave a window.</p>
+</div>
+</div>
+<aside>And it turns out the ramp length matters a lot. This chart shows how often the published rule ends up somewhere different from never cancelling, at each ramp length.
+
+If the ramp is too short, by the time you see trouble there’s nowhere left to go. If it’s too long, even a late reaction works out fine, so deciding early doesn’t help. There’s only a sweet spot, around 260 to 300 meters, where the decision actually changes the outcome.
+
+So that’s what I trained on, with 280 meters held out for testing. Interestingly, cut-ins never leave room for a decision at any length.</aside>
+</section>

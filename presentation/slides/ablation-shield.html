@@ -1,0 +1,21 @@
+<section id="ablation-shield">
+<p class="eyebrow">4 · ABLATION 1 · DIAGNOSIS</p>
+<h2>At first, the safety shield was making every decision</h2>
+<div class="row" style="flex:1; gap:64px">
+<div class="col" style="width:520px; justify-content:center">
+<p class="num orange">972/972</p>
+<p class="lead">development scenarios where never-cancel (B1) and the published rule (B2) ended identically</p>
+</div>
+<div class="col" style="flex:1; gap:20px; justify-content:center">
+<div class="card fragment" style="flex:none; flex-direction:row; align-items:center; gap:24px; padding:24px 32px"><p class="step">1</p><p class="small"><b>Completion status in the prediction.</b> 93% of “unknown” forecasts were safe runs that never merged.</p></div>
+<div class="card fragment" style="flex:none; flex-direction:row; align-items:center; gap:24px; padding:24px 32px"><p class="step">2</p><p class="small"><b>Fallback into the next gap.</b> Early cancels that still merge: 2 → 369 of 972.</p></div>
+<div class="card fragment" style="flex:none; flex-direction:row; align-items:center; gap:24px; padding:24px 32px"><p class="step">3</p><p class="small"><b>Anticipatory prediction.</b> Failure flagged 1–6 s before the shield in 28 of 30 traces.</p></div>
+<div class="card fragment" style="flex:none; flex-direction:row; align-items:center; gap:24px; padding:24px 32px"><p class="step">4</p><p class="small"><b>Ramp-length sweep.</b> Found where a decision can change the outcome at all.</p></div>
+</div>
+</div>
+<aside>Now here’s where it gets interesting, because my first real result was a failure.
+
+In all 972 of my early test scenarios, never-cancel and the published rule ended up in exactly the same place. The safety shield was jumping in first every single time, so the managers’ decisions didn’t matter at all.
+
+So I dug into why, one step at a time. [click] The predictor kept saying “I don’t know,” mostly because cars were safe but never merged. [click] Cancelling had nowhere to go, so I added a fallback into the next gap. [click] The predictor assumed nobody changes speed, so I gave it the other cars’ acceleration. [click] And finally, I checked whether the ramp itself even leaves room for a decision.</aside>
+</section>

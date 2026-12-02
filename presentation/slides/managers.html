@@ -1,0 +1,17 @@
+<section id="managers">
+<p class="eyebrow">3 · WHAT WE BUILT</p>
+<h2>Four managers, from simplest to learned</h2>
+<div class="row" style="flex:1">
+<div class="card"><p class="tag">B1</p><h3>Never cancel</h3><p class="small">Always keeps the deal; only the shield can cancel.</p><p class="small" style="margin-top:auto"><b>Why:</b> the floor any manager must beat.</p></div>
+<div class="card"><p class="tag">B2</p><h3>Published rule</h3><p class="small">Cancel when the deal is predicted to fail and a fallback gap is predicted to work.</p><p class="small" style="margin-top:auto"><b>Why:</b> the state of the art, adapted.</p></div>
+<div class="card"><p class="tag">B3</p><h3>Timing heuristic</h3><p class="small">B2, plus request a merge 1 s earlier or later when that finishes sooner.</p><p class="small" style="margin-top:auto"><b>Why:</b> rule-based renegotiation.</p></div>
+<div class="card blue"><p class="tag blue">B4</p><h3>Learned (PPO)</h3><p class="small">MaskablePPO picks continue, cancel or a ±1 s revision; masks hide infeasible actions.</p><p class="small" style="margin-top:auto"><b>Why:</b> tests whether learning helps.</p></div>
+</div>
+<aside>I compared four managers. B1 is the laziest possible strategy: never cancel, just ride it out and let the safety shield step in if it has to. That’s the floor.
+
+B2 is the published rule I mentioned: cancel when the deal looks like it’s going to fail and there’s another gap you can go for.
+
+B3 adds a bit of negotiation on top: ask to merge a second earlier or later if that looks better.
+
+And B4 is the learned one, trained with PPO. It sees the same information and has the same buttons. It just has to figure out on its own when to press them.</aside>
+</section>
