@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import time
 from multiprocessing import Pool
 from pathlib import Path
@@ -78,7 +79,7 @@ def _load_learned(model_path: str, base: dict):
 
     # One thread per worker process: the policy is tiny and processes already run in parallel.
     torch.set_num_threads(1)
-    model =MaskablePPO.load(model_path, device="cpu")
+    model = MaskablePPO.load(model_path, device="cpu")
     dummy = DummyVecEnv([lambda: gym.make("ReNeMergeLifecycle-v0", config=base)])
     normalizer = VecNormalize.load(str(Path(model_path).with_name("vec_normalize.pkl")), dummy)
     normalizer.training = False
@@ -154,8 +155,9 @@ def main() -> None:
         ramps = {float(r) for r in args.ramps.split(",")}
         manifest = [s for s in manifest if s.get("ramp_end_m") in ramps]
     if args.limit:
-        step = max(len(manifest) // args.limit, 1)
-        manifest = manifest[::step][: args.limit]
+        # Seeded shuffle, not a fixed stride: a stride that divides the condition count
+        # picks the same condition (e.g. one disturbance) every time.
+        manifest = random.Random(2026).sample(manifest, min(args.limit, len(manifest)))
 
     started = time.perf_counter()
     with Pool(args.workers, initializer=_init,

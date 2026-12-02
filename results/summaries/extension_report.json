@@ -1,0 +1,338 @@
+{
+  "oracle_run": "oracle-full-20261201T182936",
+  "oracle_overall": {
+    "episodes": 5760,
+    "never_cancel_merge": 0.4875,
+    "never_cancel_deal": 0.42777777777777776,
+    "oracle_all_merge": 0.4967013888888889,
+    "oracle_all_deal": 0.4465277777777778,
+    "oracle_cancel_merge": 0.4967013888888889,
+    "oracle_cancel_deal": 0.42777777777777776,
+    "oracle_timing_merge": 0.4875,
+    "oracle_timing_deal": 0.4465277777777778,
+    "scenarios_with_headroom": 0.02795138888888889,
+    "unsafe_alternative_share": 0.0
+  },
+  "oracle_by_disturbance": {
+    "braking": {
+      "episodes": 1440,
+      "never_cancel_merge": 0.2833333333333333,
+      "never_cancel_deal": 0.17777777777777778,
+      "oracle_all_merge": 0.32013888888888886,
+      "oracle_all_deal": 0.22013888888888888,
+      "oracle_cancel_merge": 0.32013888888888886,
+      "oracle_cancel_deal": 0.17777777777777778,
+      "oracle_timing_merge": 0.2833333333333333,
+      "oracle_timing_deal": 0.22013888888888888,
+      "scenarios_with_headroom": 0.07916666666666666,
+      "unsafe_alternative_share": 0.0
+    },
+    "cut_in": {
+      "episodes": 1440,
+      "never_cancel_merge": 0.0,
+      "never_cancel_deal": 0.0,
+      "oracle_all_merge": 0.0,
+      "oracle_all_deal": 0.0,
+      "oracle_cancel_merge": 0.0,
+      "oracle_cancel_deal": 0.0,
+      "oracle_timing_merge": 0.0,
+      "oracle_timing_deal": 0.0,
+      "scenarios_with_headroom": 0.0,
+      "unsafe_alternative_share": 0.0
+    },
+    "intent_mismatch": {
+      "episodes": 1440,
+      "never_cancel_merge": 0.6666666666666666,
+      "never_cancel_deal": 0.5333333333333333,
+      "oracle_all_merge": 0.6666666666666666,
+      "oracle_all_deal": 0.5659722222222222,
+      "oracle_cancel_merge": 0.6666666666666666,
+      "oracle_cancel_deal": 0.5333333333333333,
+      "oracle_timing_merge": 0.6666666666666666,
+      "oracle_timing_deal": 0.5659722222222222,
+      "scenarios_with_headroom": 0.03263888888888889,
+      "unsafe_alternative_share": 0.0
+    },
+    "none": {
+      "episodes": 1440,
+      "never_cancel_merge": 1.0,
+      "never_cancel_deal": 1.0,
+      "oracle_all_merge": 1.0,
+      "oracle_all_deal": 1.0,
+      "oracle_cancel_merge": 1.0,
+      "oracle_cancel_deal": 1.0,
+      "oracle_timing_merge": 1.0,
+      "oracle_timing_deal": 1.0,
+      "scenarios_with_headroom": 0.0,
+      "unsafe_alternative_share": 0.0
+    }
+  },
+  "oracle_by_ramp_end_m": {
+    "260.0": {
+      "episodes": 960,
+      "never_cancel_merge": 0.5,
+      "never_cancel_deal": 0.3333333333333333,
+      "oracle_all_merge": 0.5,
+      "oracle_all_deal": 0.396875,
+      "oracle_cancel_merge": 0.5,
+      "oracle_cancel_deal": 0.3333333333333333,
+      "oracle_timing_merge": 0.5,
+      "oracle_timing_deal": 0.396875,
+      "scenarios_with_headroom": 0.06354166666666666,
+      "unsafe_alternative_share": 0.0
+    },
+    "270.0": {
+      "episodes": 960,
+      "never_cancel_merge": 0.5,
+      "never_cancel_deal": 0.38333333333333336,
+      "oracle_all_merge": 0.5,
+      "oracle_all_deal": 0.4322916666666667,
+      "oracle_cancel_merge": 0.5,
+      "oracle_cancel_deal": 0.38333333333333336,
+      "oracle_timing_merge": 0.5,
+      "oracle_timing_deal": 0.4322916666666667,
+      "scenarios_with_headroom": 0.04895833333333333,
+      "unsafe_alternative_share": 0.0
+    },
+    "280.0": {
+      "episodes": 960,
+      "never_cancel_merge": 0.5,
+      "never_cancel_deal": 0.43333333333333335,
+      "oracle_all_merge": 0.5,
+      "oracle_all_deal": 0.43333333333333335,
+      "oracle_cancel_merge": 0.5,
+      "oracle_cancel_deal": 0.43333333333333335,
+      "oracle_timing_merge": 0.5,
+      "oracle_timing_deal": 0.43333333333333335,
+      "scenarios_with_headroom": 0.0,
+      "unsafe_alternative_share": 0.0
+    },
+    "290.0": {
+      "episodes": 960,
+      "never_cancel_merge": 0.5,
+      "never_cancel_deal": 0.5,
+      "oracle_all_merge": 0.5,
+      "oracle_all_deal": 0.5,
+      "oracle_cancel_merge": 0.5,
+      "oracle_cancel_deal": 0.5,
+      "oracle_timing_merge": 0.5,
+      "oracle_timing_deal": 0.5,
+      "scenarios_with_headroom": 0.0,
+      "unsafe_alternative_share": 0.0
+    },
+    "300.0": {
+      "episodes": 960,
+      "never_cancel_merge": 0.5,
+      "never_cancel_deal": 0.5,
+      "oracle_all_merge": 0.5,
+      "oracle_all_deal": 0.5,
+      "oracle_cancel_merge": 0.5,
+      "oracle_cancel_deal": 0.5,
+      "oracle_timing_merge": 0.5,
+      "oracle_timing_deal": 0.5,
+      "scenarios_with_headroom": 0.0,
+      "unsafe_alternative_share": 0.0
+    },
+    "320.0": {
+      "episodes": 960,
+      "never_cancel_merge": 0.425,
+      "never_cancel_deal": 0.4166666666666667,
+      "oracle_all_merge": 0.48020833333333335,
+      "oracle_all_deal": 0.4166666666666667,
+      "oracle_cancel_merge": 0.48020833333333335,
+      "oracle_cancel_deal": 0.4166666666666667,
+      "oracle_timing_merge": 0.425,
+      "oracle_timing_deal": 0.4166666666666667,
+      "scenarios_with_headroom": 0.05520833333333333,
+      "unsafe_alternative_share": 0.0
+    }
+  },
+  "managers_same_scenarios": {
+    "learned": {
+      "merge": 0.48746527777777776,
+      "deal": 0.41,
+      "rows": 28800
+    },
+    "matched_heuristic": {
+      "merge": 0.4875,
+      "deal": 0.3861111111111111,
+      "rows": 5760
+    },
+    "one_shot": {
+      "merge": 0.4875,
+      "deal": 0.42777777777777776,
+      "rows": 5760
+    },
+    "paper_cancel_merge_adapted": {
+      "merge": 0.4875,
+      "deal": 0.3861111111111111,
+      "rows": 5760
+    },
+    "rule_cancel": {
+      "merge": 0.4263888888888889,
+      "deal": 0.3368055555555556,
+      "rows": 5760
+    }
+  },
+  "headroom_scenarios": 161,
+  "headroom_decision_steps": [
+    6
+  ],
+  "headroom_cells": [
+    {
+      "oracle_all_action": "CANCEL",
+      "disturbance": "braking",
+      "ramp_end_m": 320.0,
+      "traffic_density": "low",
+      "scenarios": 53
+    },
+    {
+      "oracle_all_action": "RENEGOTIATE_DELAY",
+      "disturbance": "braking",
+      "ramp_end_m": 260.0,
+      "traffic_density": "low",
+      "scenarios": 61
+    },
+    {
+      "oracle_all_action": "RENEGOTIATE_DELAY",
+      "disturbance": "intent_mismatch",
+      "ramp_end_m": 270.0,
+      "traffic_density": "medium",
+      "scenarios": 47
+    }
+  ],
+  "headroom_captured_by_manager": {
+    "learned": 0.0,
+    "matched_heuristic": 0.0,
+    "one_shot": 0.0,
+    "paper_cancel_merge_adapted": 0.0,
+    "rule_cancel": 0.0
+  },
+  "deal_rate_by_disturbance_pct": {
+    "braking": {
+      "learned": 14.62,
+      "matched_heuristic": 5.28,
+      "one_shot": 17.78,
+      "paper_cancel_merge_adapted": 5.28,
+      "rule_cancel": 13.96,
+      "oracle": 22.01
+    },
+    "cut_in": {
+      "learned": 0.0,
+      "matched_heuristic": 0.0,
+      "one_shot": 0.0,
+      "paper_cancel_merge_adapted": 0.0,
+      "rule_cancel": 0.0,
+      "oracle": 0.0
+    },
+    "intent_mismatch": {
+      "learned": 49.38,
+      "matched_heuristic": 49.17,
+      "one_shot": 53.33,
+      "paper_cancel_merge_adapted": 49.17,
+      "rule_cancel": 42.01,
+      "oracle": 56.6
+    },
+    "none": {
+      "learned": 100.0,
+      "matched_heuristic": 100.0,
+      "one_shot": 100.0,
+      "paper_cancel_merge_adapted": 100.0,
+      "rule_cancel": 78.75,
+      "oracle": 100.0
+    }
+  },
+  "partner_cost_runs": {
+    "learned-seed-1-full-20261201T185258": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 381.5
+    },
+    "learned-seed-2-full-20261201T185910": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 370.7
+    },
+    "learned-seed-3-full-20261201T190508": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 356.0
+    },
+    "learned-seed-4-full-20261201T191135": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 385.6
+    },
+    "learned-seed-5-full-20261201T191729": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 352.3
+    },
+    "matched_heuristic-full-20261201T184635": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 335.2
+    },
+    "one_shot-full-20261201T183518": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 339.7
+    },
+    "paper_cancel_merge_adapted-full-20261201T184058": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 338.9
+    }
+  },
+  "partner_cost_by_manager": {
+    "learned": {
+      "rear_yield_s": 7.886,
+      "wasted_yield_s": 4.417,
+      "rear_speed_shed_mps": 1.443,
+      "rear_hard_brake_s": 0.357,
+      "rear_min_speed_mps": 24.104,
+      "follower_speed_shed_mps": 1.615,
+      "follower_min_speed_mps": 24.95,
+      "wasted_share": 0.56
+    },
+    "matched_heuristic": {
+      "rear_yield_s": 7.842,
+      "wasted_yield_s": 4.555,
+      "rear_speed_shed_mps": 1.496,
+      "rear_hard_brake_s": 0.381,
+      "rear_min_speed_mps": 24.04,
+      "follower_speed_shed_mps": 1.619,
+      "follower_min_speed_mps": 24.91,
+      "wasted_share": 0.581
+    },
+    "one_shot": {
+      "rear_yield_s": 8.014,
+      "wasted_yield_s": 4.401,
+      "rear_speed_shed_mps": 1.441,
+      "rear_hard_brake_s": 0.383,
+      "rear_min_speed_mps": 24.057,
+      "follower_speed_shed_mps": 1.65,
+      "follower_min_speed_mps": 24.9,
+      "wasted_share": 0.549
+    },
+    "paper_cancel_merge_adapted": {
+      "rear_yield_s": 7.842,
+      "wasted_yield_s": 4.555,
+      "rear_speed_shed_mps": 1.496,
+      "rear_hard_brake_s": 0.381,
+      "rear_min_speed_mps": 24.04,
+      "follower_speed_shed_mps": 1.619,
+      "follower_min_speed_mps": 24.91,
+      "wasted_share": 0.581
+    }
+  },
+  "scope": "offline analysis on frozen test scenarios; oracle uses the true future"
+}

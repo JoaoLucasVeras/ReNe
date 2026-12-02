@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import random
 import time
 from copy import deepcopy
 from multiprocessing import Pool
@@ -195,9 +196,9 @@ def main() -> None:
     ramps = {float(r) for r in args.ramps.split(",")}
     manifest = [s for s in manifest if s.get("ramp_end_m") in ramps]
     if args.limit:
-        # Spread a timing sample over all conditions instead of taking the first block.
-        step = max(len(manifest) // args.limit, 1)
-        manifest = manifest[::step][: args.limit]
+        # Seeded shuffle, not a fixed stride: a stride that divides the condition count
+        # picks the same condition (e.g. one disturbance) every time.
+        manifest = random.Random(2026).sample(manifest, min(args.limit, len(manifest)))
 
     check_determinism(base, manifest[:3])
     started = time.perf_counter()

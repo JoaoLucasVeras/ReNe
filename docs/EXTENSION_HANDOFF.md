@@ -26,6 +26,14 @@ modified; both scripts only observe the simulator.
 Both default to the frozen test seeds 1001–1005 from `configs/experiments/final_eval.yaml`.
 `--limit N` takes an evenly spread sample for timing. Run with `PYTHONPATH=src`.
 
+## Outcome (desktop, December 1, evening)
+
+Done. All acceptance checks passed. Results: [EXTENSION_RESULTS.md](EXTENSION_RESULTS.md).
+Oracle headroom is 2.8% of scenarios (+1.9 points deal merges, +0.9 points merges) and no
+manager captured any of it, so the decision point resolves to "no room to win"; Part C was
+not run. The fingerprint mismatch is line endings only. The laptop sample figures below were
+biased by the old `--limit` stride and are superseded.
+
 ## Status at handoff (laptop, December 1)
 
 - Oracle, 96-episode sample on 260–320 m: B1 reproduced exactly. Merge-at-all: oracle =

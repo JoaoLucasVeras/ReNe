@@ -626,6 +626,16 @@ not rerun for this log.
   most agreements (41.5%); PPO 40.0% (> B2 38.3%, < B1); B3 = B2; 0 collisions/ramp-end.
 - Analysis: scripts/final_report.py -> results/summaries/final_report.json.
 
+### December 1 2026 extension: oracle headroom and partner cost
+
+- Branch `extension/oracle-headroom`; frozen results unchanged; `src/` untouched.
+- Full oracle (5,760 scenarios) and partner cost (8 runs x 7,680) on the desktop; all
+  reproduction checks pass. Oracle headroom 2.8% of scenarios, captured by no manager;
+  partner cost small and equal across managers. Part C skipped.
+- Fingerprint mismatch explained: CRLF/LF mix in the desktop checkout, same code.
+- Fixed biased `--limit` sampling in both scripts. Added extension_report.py, figures and
+  3 slides with speaker notes (docs/slides/). Results: EXTENSION_RESULTS.md.
+
 ## Publication snapshot
 
 At the October 1 push, the research documents and then-current roadmap were
