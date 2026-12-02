@@ -80,3 +80,7 @@ draw a seeded random sample, which covers all disturbances.
 - `results/figures/extension_oracle_by_disturbance.png`, `extension_partner_cost.png`
 - `docs/slides/extension_slides.pptx` (3 slides with speaker notes;
   `docs/slides/build_extension_slides.js` rebuilds it with pptxgenjs)
+- `presentation/slides/oracle.html`, `presentation/slides/partner-cost.html`: the same
+  findings as two slides in the main deck's format (slides 14-15, after the replay), with
+  speaker notes also added to `presentation/SCRIPT.md`. The `.pptx` above is a standalone
+  three-slide version.

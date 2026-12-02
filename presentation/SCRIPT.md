@@ -109,7 +109,23 @@ Never-cancel and PPO hold on to the deal and merge with their partners. The publ
 
 Both are perfectly safe. But only one of them actually kept the agreement, and that’s exactly the difference you saw in the numbers.
 
-## 14. What failed, why, and how we found out
+## 14. Even an oracle that knows the future barely beats never-cancel
+
+So never-cancel won. The natural question is: could anything have beaten it? To find out, I built an oracle. For every test scenario, it replays never-cancel, and at every decision it secretly tries cancelling, or shifting the merge by a second, peeks at how the episode ends, and keeps the best. It cheats on purpose: it knows the future.
+
+Even with that cheat, it only finds a better move in 2.8 percent of scenarios, and it only gains about two points of deal merges. With no disturbance there’s nothing to fix, and a cut-in can’t be saved by anyone. The only room is under braking or an intent change, on just three ramp-and-traffic combinations, right after the disturbance starts.
+
+And not one manager, PPO included, caught any of those 161 cases. So never-cancel wins because there was almost nothing left to win, not because the learning was weak.
+
+## 15. Holding the deal costs the partner car very little
+
+A fair objection to never-cancel is: isn’t that selfish? The car behind is slowing down to hold the gap for us.
+
+So I measured it on every test scenario. The rear car holds the deal for about eight seconds, but over that whole time it only gives up about one and a half meters per second of speed, and it brakes hard for well under half a second.
+
+The honest catch is that more than half of that cooperation goes into deals that fail anyway. But that’s true for every manager. Cancelling early, like the published rule does, doesn’t spare the partner anything. So the cost of never-cancel to other drivers is small, and the alternatives aren’t any cheaper.
+
+## 16. What failed, why, and how we found out
 
 So what did I actually learn? First, whether a car merges is decided by what goes wrong, not by who’s managing the deal. With no disturbance it always works; with a cut-in, almost never.
 
@@ -119,7 +135,7 @@ Third, PPO did learn something real. It beat the published rule, just not the si
 
 And the biggest lesson for me: every major problem I found came from careful measurement. The training curves looked great the whole time. The always-cancel model actually had the highest reward.
 
-## 15. A learned manager only helps where the scenario leaves a real decision to make.
+## 17. A learned manager only helps where the scenario leaves a real decision to make.
 
 So, to wrap up: a learned manager can only help if the situation actually leaves a real decision to make. In my setup, that window turned out to be pretty narrow.
 

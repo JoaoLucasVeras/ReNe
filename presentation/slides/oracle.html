@@ -1,0 +1,27 @@
+<section id="oracle" class="foot">
+<p class="eyebrow">5 · EXTENSION · WAS THERE ROOM TO WIN?</p>
+<h2>Even an oracle that knows the future<br>barely beats never-cancel</h2>
+<div style="display:flex; gap:64px; align-items:flex-end; flex:1">
+<div class="col" style="gap:12px; width:900px">
+<div class="track" style="height:280px; gap:72px; padding:0 16px">
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:80px; gap:8px"><p class="val">53</p><div class="bar" style="width:80px; height:247px; background:#5B6B86"></div></div><div class="col" style="width:80px; gap:8px"><p class="val" style="color:#A94E17">49</p><div class="bar hot" style="width:80px; height:231px"></div></div><div class="col" style="width:80px; gap:8px"><p class="val">49</p><div class="bar" style="width:80px; height:230px; background:#B9C3D3"></div></div><div class="col" style="width:80px; gap:8px"><p class="val">57</p><div class="bar" style="width:80px; height:264px; background:#14213D"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:80px; gap:8px"><p class="val">18</p><div class="bar" style="width:80px; height:83px; background:#5B6B86"></div></div><div class="col" style="width:80px; gap:8px"><p class="val" style="color:#A94E17">15</p><div class="bar hot" style="width:80px; height:68px"></div></div><div class="col" style="width:80px; gap:8px"><p class="val">5</p><div class="bar" style="width:80px; height:25px; background:#B9C3D3"></div></div><div class="col" style="width:80px; gap:8px"><p class="val">22</p><div class="bar" style="width:80px; height:103px; background:#14213D"></div></div></div>
+</div>
+<div style="display:flex; gap:72px; padding:0 16px">
+<p class="lbl" style="width:344px">Intent change</p>
+<p class="lbl" style="width:344px">Front car brakes</p>
+</div>
+<p class="small">% merged through the deal (260–320 m). Bars, left to right: B1 · <span style="color:#A94E17"><b>B4 PPO</b></span> · B2 · <b>oracle</b>.</p>
+</div>
+<div class="col" style="flex:1; gap:24px">
+<div class="card" style="flex:none"><p class="tag">ROOM TO IMPROVE</p><p class="num-sm">2.8%</p><p class="small">of scenarios had any better single move; best case +1.9 pts deal merges</p></div>
+<div class="card accent" style="flex:none"><p class="tag">CAPTURED BY ANY MANAGER</p><p class="num-sm orange">0 of 161</p><p class="small">PPO included. It sits in three ramp-and-traffic combinations, right after the disturbance starts.</p></div>
+</div>
+</div>
+<p class="source">Offline, same frozen test seeds. No disturbance: 100% for all; cut-in: 0% for all.</p>
+<aside>So never-cancel won. The natural question is: could anything have beaten it? To find out, I built an oracle. For every test scenario, it replays never-cancel, and at every decision it secretly tries cancelling, or shifting the merge by a second, peeks at how the episode ends, and keeps the best. It cheats on purpose: it knows the future.
+
+Even with that cheat, it only finds a better move in 2.8 percent of scenarios, and it only gains about two points of deal merges. With no disturbance there’s nothing to fix, and a cut-in can’t be saved by anyone. The only room is under braking or an intent change, on just three ramp-and-traffic combinations, right after the disturbance starts.
+
+And not one manager, PPO included, caught any of those 161 cases. So never-cancel wins because there was almost nothing left to win, not because the learning was weak.</aside>
+</section>

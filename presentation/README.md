@@ -1,6 +1,6 @@
 # ReNe project presentation
 
-Source of the 15-slide, 10-minute CMPE 249 presentation (December 2026).
+Source of the 17-slide CMPE 249 presentation (December 2026).
 
 - `SCRIPT.md`: the speaker script, one section per slide, ready to read or paste into speaker notes.
 - `deck.json`: slide order and fonts. `deck.css`: shared styles.
@@ -14,3 +14,7 @@ deck, then copy the changes back here.
 Slide 8 ("ablation-shield") reveals its four steps one at a time (`class="fragment"`).
 PowerPoint and Google Slides exports drop these reveals. Add them again with
 Insert → Animation if you need them.
+
+Slides 14-15 (`oracle`, `partner-cost`) were added on December 1 from the extension analysis
+(`docs/EXTENSION_RESULTS.md`). They are not yet in the live deck: copy them in, or drop them
+to keep the talk at 10 minutes (they add roughly 2 minutes).
