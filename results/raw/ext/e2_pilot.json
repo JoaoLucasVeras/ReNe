@@ -1,0 +1,32 @@
+{
+  "results": {
+    "0": {
+      "cancel_rate": 0.5034722222222222,
+      "deal_rate": 0.4270833333333333,
+      "merge_rate": 0.5,
+      "wasted_yield_s": 4.261111111111112
+    },
+    "1": {
+      "cancel_rate": 0.5043402777777778,
+      "deal_rate": 0.4266493055555556,
+      "merge_rate": 0.5,
+      "wasted_yield_s": 3.803038194444445
+    },
+    "2": {
+      "cancel_rate": 0.5416666666666666,
+      "deal_rate": 0.3993055555555556,
+      "merge_rate": 0.5,
+      "wasted_yield_s": 3.021006944444446
+    },
+    "4": {
+      "cancel_rate": 0.9991319444444444,
+      "deal_rate": 0.0008680555555555555,
+      "merge_rate": 0.2734375,
+      "wasted_yield_s": 2.081510416666667
+    }
+  },
+  "chosen_weight": 2,
+  "rule": "smallest w moving PPO's cancel rate by >= 2 points vs w=0 (dev seeds 2001-2003)",
+  "lambda_per_s": 0.1,
+  "lambda_note": "reward-consistent: wasted yield costs 0.5w per s in the episode and 0.5w per s at the end, against +20 for a merge"
+}

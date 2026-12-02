@@ -636,6 +636,29 @@ not rerun for this log.
 - Fixed biased `--limit` sampling in both scripts. Added extension_report.py, figures and
   3 slides with speaker notes (docs/slides/). Results: EXTENSION_RESULTS.md.
 
+### December 1-2 2026 extension: decision-critical variants (post-freeze, exploratory)
+
+- Goal and scope: EXTENSION_HANDOFF.md sections 2-6 (Part C, simulator flags, oracle gate per
+  world, E1-E6). Frozen results, `results/raw/final/` and `models/ppo_final/` untouched.
+- Work: five flags in `merge_lifecycle_env.py` (all off by default), REQUEST_YIELD and the
+  `matched_heuristic_yield` rule, `event-accounting-v3` partner metrics, curriculum sampling in
+  `TrainingScenarios`; tests in `tests/test_extension_flags.py`; `.gitattributes` pins LF in
+  `src/`. Unattended driver `scripts/run_extension.py` ran gate, pilot, oracle gate, training
+  and evaluation overnight.
+- Validation: equivalence gate passed (pytest; 0 outcome/reward mismatches for B1-B3 on 7,680
+  and PPO seeds 1-5 on 1,920; oracle reproduces B1). Freeze 2 fingerprint `b6b4de2e...`,
+  unchanged through every training run. Evidence: `results/raw/ext/equivalence_gate.json`,
+  `freeze2.json`, `driver_state.json`, `driver.log`.
+- Decisions: E2 weight w = 2 (dev pilot). Oracle gate trained E3, E5, E6; E4 skipped (no
+  headroom). 3 seeds x 300k steps per variant.
+- Result: PPO gains merges only where the oracle shows room (E3 +9.0, E5 +3.6, E6 +18.3
+  points over B1; E1 and E2 at or slightly below B1). No collisions in any variant. Details in
+  EXTENSION_RESULTS.md sections C-F.
+- Incidents: curriculum script bug (fixed before E1); a Windows update restarted the machine
+  during E1 (driver now re-runs evaluations without output; partial outputs set aside).
+- Publication: pushed to `extension/oracle-headroom` for a PR into `main`; not merged
+  (needs Joao's approval).
+
 ## Publication snapshot
 
 At the October 1 push, the research documents and then-current roadmap were

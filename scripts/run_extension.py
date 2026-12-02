@@ -116,6 +116,9 @@ class Background:
                                        stderr=subprocess.STDOUT)
             self.jobs.append((process, name, handle, time.time()))
 
+    def names(self) -> set[str]:
+        return {job[1] for job in self.jobs} | {name for _, name in self.pending}
+
     def drain(self) -> None:
         while self.jobs or self.pending:
             self.pump()
@@ -128,6 +131,11 @@ def fingerprint() -> str:
     code = "from rene.utils.provenance import source_fingerprint as f; print(f())"
     return subprocess.run([PY, "-c", code], cwd=ROOT, env=env(), capture_output=True,
                           text=True, check=True).stdout.strip()
+
+
+def finished(pattern: str) -> bool:
+    """True when a background job left its final output (written only on success)."""
+    return bool(glob.glob(str(ROOT / pattern)))
 
 
 def latest(pattern: str) -> Path | None:
@@ -310,7 +318,9 @@ def stage_train(state: dict, seeds: list[int], eval_workers: int, background: Ba
             managers.append("matched_heuristic_yield")
         for manager in managers:
             key = f"{variant}/{manager}"
-            if key not in evaluated:
+            if key not in evaluated or (evaluated[key] == "submitted" and key not in
+                                        background.names() and not finished(
+                                            f"results/raw/ext/{variant}/{manager}-*/episodes.csv")):
                 background.submit(evaluate_args(variant, manager, eval_workers), f"eval-{key}")
                 evaluated[key] = "submitted"
                 save_state(state)
@@ -331,7 +341,11 @@ def stage_train(state: dict, seeds: list[int], eval_workers: int, background: Ba
                         continue
                 done[key] = time.strftime("%Y-%m-%d %H:%M:%S")
                 save_state(state)
-            if f"{key}/eval" not in evaluated:
+            if f"{key}/eval" not in evaluated or (
+                    evaluated[f"{key}/eval"] == "submitted"
+                    and f"eval-{variant}-learned-{seed}" not in background.names()
+                    and not finished(f"results/raw/ext/{variant}/learned-seed-{seed}-*/"
+                                     "episodes.csv")):
                 background.submit(evaluate_args(variant, "learned", eval_workers, model),
                                   f"eval-{variant}-learned-{seed}")
                 evaluated[f"{key}/eval"] = "submitted"
@@ -350,7 +364,8 @@ def stage_train(state: dict, seeds: list[int], eval_workers: int, background: Ba
 def stage_report(state: dict, workers: int, background: Background) -> None:
     for variant in state.get("train_order", []):
         key = f"oracle-test-{variant}"
-        if key in state.get("reported", {}):
+        if key in state.get("reported", {}) and finished(
+                f"results/raw/ext/{key}/oracle-*/summary.json"):
             continue
         background.submit(["scripts/oracle_headroom.py", "--workers", str(workers), "--final=",
                            "--env-overrides", f"configs/env/evaluation_ext_{variant}.yaml",

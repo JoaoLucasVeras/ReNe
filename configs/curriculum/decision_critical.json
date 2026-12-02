@@ -1,0 +1,467 @@
+{
+  "label": "post-freeze extension, exploratory (E1 curriculum)",
+  "source_oracle_run": "results/raw/ext/oracle-dev/oracle-full-20261201T221958",
+  "seeds": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010
+  ],
+  "overall_headroom_rate": 0.0201,
+  "conditions": [
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.6,
+      "headroom_rate": 0.6,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.5,
+      "headroom_rate": 0.5,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 300.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 100.0,
+        "packet_loss": 0.0,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 0.0,
+        "packet_loss": 0.05,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "medium",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "intent_mismatch",
+        "ramp_end_m": 270.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.4,
+      "headroom_rate": 0.4,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.1,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.3,
+      "headroom_rate": 0.3,
+      "scenarios": 10
+    },
+    {
+      "condition": {
+        "traffic_density": "low",
+        "communication_delay_ms": 500.0,
+        "packet_loss": 0.2,
+        "disturbance_type": "braking",
+        "ramp_end_m": 260.0,
+        "disturbance_severity": "moderate",
+        "disturbance_trigger_s": 5.0
+      },
+      "weight": 0.2,
+      "headroom_rate": 0.2,
+      "scenarios": 10
+    }
+  ]
+}

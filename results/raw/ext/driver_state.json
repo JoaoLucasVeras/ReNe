@@ -1,0 +1,223 @@
+{
+  "gate": {
+    "fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c",
+    "checks": {
+      "pytest": "passed",
+      "one_shot": {
+        "rows": 7680,
+        "matched_frozen_rows": 7680,
+        "outcome_mismatches": 0,
+        "elapsed_s": 346.8,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "paper_cancel_merge_adapted": {
+        "rows": 7680,
+        "matched_frozen_rows": 7680,
+        "outcome_mismatches": 0,
+        "elapsed_s": 346.7,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "matched_heuristic": {
+        "rows": 7680,
+        "matched_frozen_rows": 7680,
+        "outcome_mismatches": 0,
+        "elapsed_s": 346.3,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "learned-1": {
+        "rows": 1920,
+        "matched_frozen_rows": 1920,
+        "outcome_mismatches": 0,
+        "elapsed_s": 113.1,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "learned-2": {
+        "rows": 1920,
+        "matched_frozen_rows": 1920,
+        "outcome_mismatches": 0,
+        "elapsed_s": 112.5,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "learned-3": {
+        "rows": 1920,
+        "matched_frozen_rows": 1920,
+        "outcome_mismatches": 0,
+        "elapsed_s": 103.4,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "learned-4": {
+        "rows": 1920,
+        "matched_frozen_rows": 1920,
+        "outcome_mismatches": 0,
+        "elapsed_s": 111.6,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "learned-5": {
+        "rows": 1920,
+        "matched_frozen_rows": 1920,
+        "outcome_mismatches": 0,
+        "elapsed_s": 102.3,
+        "reward_mismatches": 0,
+        "env_overrides": null,
+        "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+      },
+      "oracle_reproduces_b1": true
+    },
+    "passed": true,
+    "failures": []
+  },
+  "freeze2": {
+    "fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c",
+    "at": "2026-12-01 22:50:19"
+  },
+  "weight": 2,
+  "pilot": {
+    "results": {
+      "0": {
+        "cancel_rate": 0.5034722222222222,
+        "deal_rate": 0.4270833333333333,
+        "merge_rate": 0.5,
+        "wasted_yield_s": 4.261111111111112
+      },
+      "1": {
+        "cancel_rate": 0.5043402777777778,
+        "deal_rate": 0.4266493055555556,
+        "merge_rate": 0.5,
+        "wasted_yield_s": 3.803038194444445
+      },
+      "2": {
+        "cancel_rate": 0.5416666666666666,
+        "deal_rate": 0.3993055555555556,
+        "merge_rate": 0.5,
+        "wasted_yield_s": 3.021006944444446
+      },
+      "4": {
+        "cancel_rate": 0.9991319444444444,
+        "deal_rate": 0.0008680555555555555,
+        "merge_rate": 0.2734375,
+        "wasted_yield_s": 2.081510416666667
+      }
+    },
+    "chosen_weight": 2,
+    "rule": "smallest w moving PPO's cancel rate by >= 2 points vs w=0 (dev seeds 2001-2003)",
+    "lambda_per_s": 0.1,
+    "lambda_note": "reward-consistent: wasted yield costs 0.5w per s in the episode and 0.5w per s at the end, against +20 for a merge"
+  },
+  "configs_written": true,
+  "oracle_gate": {
+    "E3": {
+      "run": "oracle-sample-20261202T000438",
+      "deal_gain": 0.02699999999999997,
+      "merge_gain": 0.08333333333333326,
+      "unsafe_reduction": 0.0,
+      "headroom_share": 0.102,
+      "passed": true
+    },
+    "E4": {
+      "run": "oracle-sample-20261202T002304",
+      "deal_gain": 0.018666666666666665,
+      "merge_gain": 0.0,
+      "unsafe_reduction": 0.0,
+      "headroom_share": 0.018666666666666668,
+      "passed": false
+    },
+    "E5": {
+      "run": "oracle-sample-20261202T004046",
+      "deal_gain": 0.018666666666666665,
+      "merge_gain": 0.11299999999999999,
+      "unsafe_reduction": 0.0,
+      "headroom_share": 0.13166666666666665,
+      "passed": true
+    },
+    "E6": {
+      "run": "oracle-sample-20261202T010515",
+      "deal_gain": 0.1306666666666666,
+      "merge_gain": 0.2669999999999999,
+      "unsafe_reduction": 0.0,
+      "headroom_share": 0.2856666666666667,
+      "passed": true
+    }
+  },
+  "trained": {
+    "E6/seed-1": "2026-12-02 01:40:17",
+    "E6/seed-2": "2026-12-02 02:09:28",
+    "E6/seed-3": "2026-12-02 02:37:18",
+    "E2/seed-1": "2026-12-02 03:16:59",
+    "E2/seed-2": "2026-12-02 03:47:30",
+    "E2/seed-3": "2026-12-02 04:18:30",
+    "E3/seed-1": "2026-12-02 04:53:31",
+    "E3/seed-2": "2026-12-02 05:26:32",
+    "E3/seed-3": "2026-12-02 05:55:02",
+    "E1/seed-1": "2026-12-02 08:05:52",
+    "E1/seed-2": "2026-12-02 08:39:33",
+    "E1/seed-3": "2026-12-02 09:13:23",
+    "E5/seed-1": "2026-12-02 09:54:04",
+    "E5/seed-2": "2026-12-02 10:26:05",
+    "E5/seed-3": "2026-12-02 10:58:15"
+  },
+  "evaluated": {
+    "E6/one_shot": "submitted",
+    "E6/paper_cancel_merge_adapted": "submitted",
+    "E6/matched_heuristic": "submitted",
+    "E6/matched_heuristic_yield": "submitted",
+    "E6/seed-1/eval": "submitted",
+    "E6/seed-2/eval": "submitted",
+    "E6/seed-3/eval": "submitted",
+    "E2/one_shot": "submitted",
+    "E2/paper_cancel_merge_adapted": "submitted",
+    "E2/matched_heuristic": "submitted",
+    "E2/seed-1/eval": "submitted",
+    "E2/seed-2/eval": "submitted",
+    "E2/seed-3/eval": "submitted",
+    "E3/one_shot": "submitted",
+    "E3/paper_cancel_merge_adapted": "submitted",
+    "E3/matched_heuristic": "submitted",
+    "E3/matched_heuristic_yield": "submitted",
+    "E3/seed-1/eval": "submitted",
+    "E3/seed-2/eval": "submitted",
+    "E3/seed-3/eval": "submitted",
+    "E1/one_shot": "submitted",
+    "E1/paper_cancel_merge_adapted": "submitted",
+    "E1/matched_heuristic": "submitted",
+    "E1/seed-1/eval": "submitted",
+    "E1/seed-2/eval": "submitted",
+    "E1/seed-3/eval": "submitted",
+    "E5/one_shot": "submitted",
+    "E5/paper_cancel_merge_adapted": "submitted",
+    "E5/matched_heuristic": "submitted",
+    "E5/seed-1/eval": "submitted",
+    "E5/seed-2/eval": "submitted",
+    "E5/seed-3/eval": "submitted"
+  },
+  "train_order": [
+    "E6",
+    "E2",
+    "E3",
+    "E1",
+    "E5"
+  ],
+  "skipped_no_headroom": [
+    "E4"
+  ],
+  "reported": {
+    "oracle-test-E6": "submitted",
+    "oracle-test-E2": "submitted",
+    "oracle-test-E3": "submitted",
+    "oracle-test-E1": "submitted",
+    "oracle-test-E5": "submitted"
+  }
+}

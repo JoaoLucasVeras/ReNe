@@ -15,9 +15,12 @@
 <tr><td>Ramp length</td><td>Train 260–300 m · held-out 280 m · edge 320 m · controls 240 and 400 m</td></tr>
 </table>
 <p class="small"><b>Fairness:</b> baselines, reward and protocol frozen before the test seeds were run; every manager sees the identical scenarios, compared pair by pair with 95% bootstrap intervals.</p>
+<p class="small"><b>Compute:</b> PPO trained on the CPU with 8 workers (faster than the GPU for this small network, since the simulator is the bottleneck); 300k steps × 5 seeds.</p>
 <aside>To test them fairly, I built a big grid of scenarios: light, medium and heavy traffic, different amounts of message delay and loss, and every type of disturbance. That’s 192 combinations, each run at eight ramp lengths, on five random seeds that nobody had touched during development.
 
 That works out to 7,680 episodes per manager, and over 38,000 for the five PPO models together.
 
-One ramp length, 280 meters, was never used in training, so it’s a true held-out test. And everything was locked in before I ran these seeds, so I couldn’t tweak anything after seeing the results.</aside>
+One ramp length, 280 meters, was never used in training, so it’s a true held-out test. And everything was locked in before I ran these seeds, so I couldn’t tweak anything after seeing the results.
+
+A quick note on compute: I expected the GPU to win, but the network is so small that the simulator is the bottleneck, so the CPU with eight workers trained faster. Each PPO model got 300,000 steps, and I trained five of them with different seeds.</aside>
 </section>

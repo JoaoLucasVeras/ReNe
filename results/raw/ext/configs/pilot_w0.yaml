@@ -1,0 +1,1 @@
+{"experiment": {"episodes": 2304, "seeds": [2001, 2002, 2003], "output_dir": "results/raw/ext/dev/pilot_w0"}, "env_config": "results/raw/ext/configs/pilot_dev_env_w0.yaml"}

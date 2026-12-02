@@ -1,0 +1,35 @@
+environment:
+  decision_interval_s: 1.0
+  dt_s: 0.2
+  duration_s: 20.0
+  invalidation_persistence_s: 0.6
+  min_gap_m: 12.0
+  min_headway_s: 0.8
+  min_ttc_s: 2.0
+  oracle_horizon_s: 3.0
+  partner_cost_weight: 1.0
+grid:
+  delay_ms:
+  - 0
+  - 100
+  - 300
+  - 500
+  disturbance:
+  - none
+  - cut_in
+  - braking
+  - intent_mismatch
+  packet_loss:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.2
+  ramp_end_m:
+  - 260
+  - 270
+  - 290
+  - 300
+  traffic_density:
+  - low
+  - medium
+  - high

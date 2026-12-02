@@ -36,8 +36,8 @@ def main() -> None:
     if not set(rows.ramp_end_m.unique()) <= set(TRAINING_RAMP_ENDS_M):
         raise SystemExit("curriculum oracle must use training ramps only")
     rows["headroom"] = (rows.oracle_all_rank > rows.base_rank).astype(float)
-    rates = rows.groupby(KEYS).headroom.agg(["mean", "size"]).reset_index()
-    rates = rates[rates["mean"] > 0].sort_values("mean", ascending=False)
+    rates = rows.groupby(KEYS).headroom.agg(rate="mean", n="size").reset_index()
+    rates = rates[rates.rate > 0].sort_values("rate", ascending=False)
     conditions = [
         {
             "condition": {
@@ -49,9 +49,9 @@ def main() -> None:
                 "disturbance_severity": "moderate",
                 "disturbance_trigger_s": 5.0,
             },
-            "weight": round(float(r["mean"]), 4),
-            "headroom_rate": round(float(r["mean"]), 4),
-            "scenarios": int(r["size"]),
+            "weight": round(float(r.rate), 4),
+            "headroom_rate": round(float(r.rate), 4),
+            "scenarios": int(r.n),
         }
         for r in rates.itertuples()
     ]

@@ -1,0 +1,81 @@
+{
+  "fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c",
+  "checks": {
+    "pytest": "passed",
+    "one_shot": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 346.8,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "paper_cancel_merge_adapted": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 346.7,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "matched_heuristic": {
+      "rows": 7680,
+      "matched_frozen_rows": 7680,
+      "outcome_mismatches": 0,
+      "elapsed_s": 346.3,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "learned-1": {
+      "rows": 1920,
+      "matched_frozen_rows": 1920,
+      "outcome_mismatches": 0,
+      "elapsed_s": 113.1,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "learned-2": {
+      "rows": 1920,
+      "matched_frozen_rows": 1920,
+      "outcome_mismatches": 0,
+      "elapsed_s": 112.5,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "learned-3": {
+      "rows": 1920,
+      "matched_frozen_rows": 1920,
+      "outcome_mismatches": 0,
+      "elapsed_s": 103.4,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "learned-4": {
+      "rows": 1920,
+      "matched_frozen_rows": 1920,
+      "outcome_mismatches": 0,
+      "elapsed_s": 111.6,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "learned-5": {
+      "rows": 1920,
+      "matched_frozen_rows": 1920,
+      "outcome_mismatches": 0,
+      "elapsed_s": 102.3,
+      "reward_mismatches": 0,
+      "env_overrides": null,
+      "source_fingerprint": "b6b4de2e1caa5720b49dd6714431a15a3390ddcc23873986a8b4a2af5bd0271c"
+    },
+    "oracle_reproduces_b1": true
+  },
+  "passed": true,
+  "failures": []
+}

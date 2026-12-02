@@ -1,0 +1,31 @@
+<section id="decision-matters" class="foot">
+<p class="eyebrow">5 · EXTENSION · POST-FREEZE, EXPLORATORY</p>
+<h2>When does the decision matter?<br>When the world leaves room for it</h2>
+<div style="display:flex; gap:64px; align-items:flex-end; flex:1">
+<div class="col" style="gap:12px; width:1000px">
+<div class="track" style="height:340px; gap:64px; padding:0 16px">
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:88px; gap:8px"><p class="val">0.9</p><div class="bar" style="width:88px; height:10px; background:#B9C3D3"></div></div><div class="col" style="width:88px; gap:8px"><p class="val" style="color:#A94E17">−0.2</p><div class="bar hot" style="width:88px; height:2px"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:88px; gap:8px"><p class="val">7.5</p><div class="bar" style="width:88px; height:86px; background:#B9C3D3"></div></div><div class="col" style="width:88px; gap:8px"><p class="val" style="color:#A94E17">+9.0</p><div class="bar hot" style="width:88px; height:103px"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:88px; gap:8px"><p class="val">12.6</p><div class="bar" style="width:88px; height:144px; background:#B9C3D3"></div></div><div class="col" style="width:88px; gap:8px"><p class="val" style="color:#A94E17">+3.6</p><div class="bar hot" style="width:88px; height:41px"></div></div></div>
+<div style="display:flex; gap:8px; align-items:flex-end"><div class="col" style="width:88px; gap:8px"><p class="val">26.3</p><div class="bar" style="width:88px; height:300px; background:#B9C3D3"></div></div><div class="col" style="width:88px; gap:8px"><p class="val" style="color:#A94E17">+18.3</p><div class="bar hot" style="width:88px; height:209px"></div></div></div>
+</div>
+<div style="display:flex; gap:64px; padding:0 16px">
+<p class="lbl" style="width:184px">Original world</p>
+<p class="lbl" style="width:184px">Ask rear car to yield</p>
+<p class="lbl" style="width:184px">Courteous traffic</p>
+<p class="lbl" style="width:184px">Everything on</p>
+</div>
+<p class="small">Extra merges vs never-cancel, points: <b>oracle room</b> · <span style="color:#A94E17"><b>PPO gain</b></span> (3 models each).</p>
+</div>
+<div class="col" style="flex:1; gap:24px">
+<div class="card accent" style="flex:none"><p class="tag">EVERYTHING ON</p><p class="small">PPO beats <b>every rule</b>: +18 pts merges, +8 pts deals over the published rule, and wastes less than a third of the partner’s time.</p></div>
+<div class="card" style="flex:none"><p class="tag">NO ROOM, NO GAIN</p><p class="small">Training on the scenarios that matter didn’t help in the original world. Rules never gained a merge anywhere.</p></div>
+</div>
+</div>
+<p class="source">Same test seeds; 7,680 episodes per manager per world. 0 collisions in every world. A later safety shield showed no room, so it was not trained.</p>
+<aside>After the main study, I asked the obvious follow-up: if the decision barely matters in my world, when would it matter? So I gave the merging car more options, like asking the car behind to make more room, and made the traffic more forgiving. For each new world, I first ran the cheating oracle, and only trained where it found room.
+
+The grey bars are that room, and the orange bars are what PPO actually gained in merges. In the original world, there’s nothing to gain, and even training on exactly the right scenarios didn’t change that. But as soon as the world leaves room, PPO starts using it. With everything turned on, it merges 18 points more than never-cancel, beats every rule, and still has zero collisions.
+
+The hand-written rules never gained a single merge in any world. So my answer to the research question becomes: a learned manager wins, but only where the world gives it a real decision to make. This part was done after the freeze, so treat it as exploratory.</aside>
+</section>

@@ -61,6 +61,8 @@ That works out to 7,680 episodes per manager, and over 38,000 for the five PPO m
 
 One ramp length, 280 meters, was never used in training, so it’s a true held-out test. And everything was locked in before I ran these seeds, so I couldn’t tweak anything after seeing the results.
 
+A quick note on compute: I expected the GPU to win, but the network is so small that the simulator is the bottleneck, so the CPU with eight workers trained faster. Each PPO model got 300,000 steps, and I trained five of them with different seeds.
+
 ## 8. At first, the safety shield was making every decision
 
 Now here’s where it gets interesting, because my first real result was a failure.
@@ -79,21 +81,11 @@ So that’s what I trained on, with 280 meters held out for testing. Interesting
 
 ## 10. If keeping the deal is worth nothing, PPO learns to cancel it
 
-The next surprise came from the learned model itself. My first PPO runs cancelled every single deal, 768 out of 768, and still merged more cars than the published rule. That sounds like a win, but it really meant the deal was worthless: the partner cars weren’t doing anything differently once they’d agreed.
+My first PPO runs cancelled every single deal, 768 out of 768, because the deal was worthless: the partner cars didn’t do anything differently once they’d agreed.
 
-So I made the car behind actually make room, but only while the deal is active. After that, PPO kept 232 deals, compared to 220 for the published rule.
+So I made the car behind actually make room, but only while the deal is active. After that, PPO kept 232 deals, compared to 220 for the published rule. I also removed a free head start from B3, and all of this happened before I locked anything in.
 
-I also caught B3 cheating a little. It was asking to merge early in every single episode, before anything had gone wrong. Once I removed that free head start, it behaved exactly like B2. And all of this happened before I locked anything in.
-
-## 11. For this small network, the CPU trained faster than the GPU
-
-A quick note on compute. I assumed the GPU would train faster, but I benchmarked it anyway, and the CPU actually won at every setting.
-
-That’s because the network is tiny. Most of the time goes into running the simulator, not the neural net, so the GPU doesn’t have much to speed up.
-
-So I trained on the CPU with eight parallel workers. In my pilot, performance leveled off around 100,000 steps, so I gave each final model 300,000 steps for some breathing room, and trained five of them with different seeds.
-
-## 12. PPO beats the published rule, but not the simplest one
+## 11. PPO beats the published rule, but not the simplest one
 
 So, the big result. The light bars show whether the car merged at all, and you’ll notice they’re identical: 49.1 percent for every single manager.
 
@@ -101,7 +93,7 @@ The darker bars show how often it merged through the original deal. Never-cancel
 
 So PPO does beat the published rule, by about 1.6 points, and that’s statistically significant. But it’s also significantly worse than just never cancelling. And not one manager caused a collision.
 
-## 13. Same held-out scenario, four managers
+## 12. Same held-out scenario, four managers
 
 Here’s what that looks like in practice. This is one held-out scenario, a 280-meter ramp where the front car brakes, replayed four times, once for each manager.
 
@@ -109,23 +101,23 @@ Never-cancel and PPO hold on to the deal and merge with their partners. The publ
 
 Both are perfectly safe. But only one of them actually kept the agreement, and that’s exactly the difference you saw in the numbers.
 
-## 14. Even an oracle that knows the future barely beats never-cancel
+## 13. There was almost nothing left to win, and holding the deal costs the partner little
 
-So never-cancel won. The natural question is: could anything have beaten it? To find out, I built an oracle. For every test scenario, it replays never-cancel, and at every decision it secretly tries cancelling, or shifting the merge by a second, peeks at how the episode ends, and keeps the best. It cheats on purpose: it knows the future.
+So never-cancel won. Could anything have beaten it? To find out, I built an oracle that cheats on purpose: at every decision it secretly tries cancelling, or shifting the merge by a second, peeks at how the episode ends, and keeps the best.
 
-Even with that cheat, it only finds a better move in 2.8 percent of scenarios, and it only gains about two points of deal merges. With no disturbance there’s nothing to fix, and a cut-in can’t be saved by anyone. The only room is under braking or an intent change, on just three ramp-and-traffic combinations, right after the disturbance starts.
+Even with that cheat, it finds a better move in only 2.8 percent of scenarios, worth about two points of deal merges. And not one manager, PPO included, caught any of those 161 cases.
 
-And not one manager, PPO included, caught any of those 161 cases. So never-cancel wins because there was almost nothing left to win, not because the learning was weak.
+A fair objection is that never-cancel is selfish, because the car behind slows down for us. But it gives up only about one and a half meters per second, and brakes hard for well under half a second. Cancelling early doesn’t spare it anything. So never-cancel wins because there was almost nothing left to win, not because the learning was weak.
 
-## 15. Holding the deal costs the partner car very little
+## 14. When does the decision matter? When the world leaves room for it
 
-A fair objection to never-cancel is: isn’t that selfish? The car behind is slowing down to hold the gap for us.
+After the main study, I asked the obvious follow-up: if the decision barely matters in my world, when would it matter? So I gave the merging car more options, like asking the car behind to make more room, and made the traffic more forgiving. For each new world, I first ran the cheating oracle, and only trained where it found room.
 
-So I measured it on every test scenario. The rear car holds the deal for about eight seconds, but over that whole time it only gives up about one and a half meters per second of speed, and it brakes hard for well under half a second.
+The grey bars are that room, and the orange bars are what PPO actually gained in merges. In the original world, there’s nothing to gain, and even training on exactly the right scenarios didn’t change that. But as soon as the world leaves room, PPO starts using it. With everything turned on, it merges 18 points more than never-cancel, beats every rule, and still has zero collisions.
 
-The honest catch is that more than half of that cooperation goes into deals that fail anyway. But that’s true for every manager. Cancelling early, like the published rule does, doesn’t spare the partner anything. So the cost of never-cancel to other drivers is small, and the alternatives aren’t any cheaper.
+The hand-written rules never gained a single merge in any world. So my answer to the research question becomes: a learned manager wins, but only where the world gives it a real decision to make. This part was done after the freeze, so treat it as exploratory.
 
-## 16. What failed, why, and how we found out
+## 15. What failed, why, and how we found out
 
 So what did I actually learn? First, whether a car merges is decided by what goes wrong, not by who’s managing the deal. With no disturbance it always works; with a cut-in, almost never.
 
@@ -135,7 +127,7 @@ Third, PPO did learn something real. It beat the published rule, just not the si
 
 And the biggest lesson for me: every major problem I found came from careful measurement. The training curves looked great the whole time. The always-cancel model actually had the highest reward.
 
-## 17. A learned manager only helps where the scenario leaves a real decision to make.
+## 16. A learned manager only helps where the scenario leaves a real decision to make.
 
 So, to wrap up: a learned manager can only help if the situation actually leaves a real decision to make. In my setup, that window turned out to be pretty narrow.
 

@@ -1,0 +1,10 @@
+agent_config: configs/agents/ppo.yaml
+env_config: results/raw/ext/configs/pilot_w4.yaml
+experiment:
+  n_envs: 8
+  output_dir: models/ppo_ext/pilot_E2_w4
+  sample_scenarios: true
+  seed: 1
+  torch_threads: 1
+  total_timesteps: 100000
+  vec_backend: subproc

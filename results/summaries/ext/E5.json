@@ -1,0 +1,525 @@
+{
+  "episodes_per_manager": {
+    "learned": 23040,
+    "matched_heuristic": 7680,
+    "one_shot": 7680,
+    "paper_cancel_merge_adapted": 7680
+  },
+  "learned_seeds": [
+    1,
+    2,
+    3
+  ],
+  "overall": {
+    "learned": {
+      "completed_merge": 0.5261,
+      "agreement_completion": 0.4027,
+      "canceled": 0.5648,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    },
+    "matched_heuristic": {
+      "completed_merge": 0.4906,
+      "agreement_completion": 0.3833,
+      "canceled": 0.5837,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    },
+    "one_shot": {
+      "completed_merge": 0.4906,
+      "agreement_completion": 0.4146,
+      "canceled": 0.5417,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    },
+    "paper_cancel_merge_adapted": {
+      "completed_merge": 0.4906,
+      "agreement_completion": 0.3833,
+      "canceled": 0.5837,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    }
+  },
+  "by_ramp_end_m": {
+    "completed_merge": {
+      "240.0": {
+        "learned": 0.4278,
+        "matched_heuristic": 0.4167,
+        "one_shot": 0.4167,
+        "paper_cancel_merge_adapted": 0.4167
+      },
+      "260.0": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "270.0": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "280.0": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "290.0": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "300.0": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "320.0": {
+        "learned": 0.4924,
+        "matched_heuristic": 0.425,
+        "one_shot": 0.425,
+        "paper_cancel_merge_adapted": 0.425
+      },
+      "400.0": {
+        "learned": 0.6219,
+        "matched_heuristic": 0.5833,
+        "one_shot": 0.5833,
+        "paper_cancel_merge_adapted": 0.5833
+      }
+    },
+    "agreement_completion": {
+      "240.0": {
+        "learned": 0.4142,
+        "matched_heuristic": 0.4167,
+        "one_shot": 0.4167,
+        "paper_cancel_merge_adapted": 0.4167
+      },
+      "260.0": {
+        "learned": 0.3333,
+        "matched_heuristic": 0.3333,
+        "one_shot": 0.3333,
+        "paper_cancel_merge_adapted": 0.3333
+      },
+      "270.0": {
+        "learned": 0.3708,
+        "matched_heuristic": 0.3625,
+        "one_shot": 0.3833,
+        "paper_cancel_merge_adapted": 0.3625
+      },
+      "280.0": {
+        "learned": 0.416,
+        "matched_heuristic": 0.3792,
+        "one_shot": 0.4333,
+        "paper_cancel_merge_adapted": 0.3792
+      },
+      "290.0": {
+        "learned": 0.4635,
+        "matched_heuristic": 0.4042,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.4042
+      },
+      "300.0": {
+        "learned": 0.475,
+        "matched_heuristic": 0.4208,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.4208
+      },
+      "320.0": {
+        "learned": 0.4156,
+        "matched_heuristic": 0.4167,
+        "one_shot": 0.4167,
+        "paper_cancel_merge_adapted": 0.4167
+      },
+      "400.0": {
+        "learned": 0.3333,
+        "matched_heuristic": 0.3333,
+        "one_shot": 0.3333,
+        "paper_cancel_merge_adapted": 0.3333
+      }
+    }
+  },
+  "by_ramp_role": {
+    "completed_merge": {
+      "control": {
+        "learned": 0.5248,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "edge": {
+        "learned": 0.4924,
+        "matched_heuristic": 0.425,
+        "one_shot": 0.425,
+        "paper_cancel_merge_adapted": 0.425
+      },
+      "heldout": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      },
+      "training": {
+        "learned": 0.5333,
+        "matched_heuristic": 0.5,
+        "one_shot": 0.5,
+        "paper_cancel_merge_adapted": 0.5
+      }
+    },
+    "agreement_completion": {
+      "control": {
+        "learned": 0.3738,
+        "matched_heuristic": 0.375,
+        "one_shot": 0.375,
+        "paper_cancel_merge_adapted": 0.375
+      },
+      "edge": {
+        "learned": 0.4156,
+        "matched_heuristic": 0.4167,
+        "one_shot": 0.4167,
+        "paper_cancel_merge_adapted": 0.4167
+      },
+      "heldout": {
+        "learned": 0.416,
+        "matched_heuristic": 0.3792,
+        "one_shot": 0.4333,
+        "paper_cancel_merge_adapted": 0.3792
+      },
+      "training": {
+        "learned": 0.4107,
+        "matched_heuristic": 0.3802,
+        "one_shot": 0.4292,
+        "paper_cancel_merge_adapted": 0.3802
+      }
+    }
+  },
+  "learned_by_seed": {
+    "1": {
+      "completed_merge": 0.5288,
+      "agreement_completion": 0.4113,
+      "canceled": 0.5449,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    },
+    "2": {
+      "completed_merge": 0.5198,
+      "agreement_completion": 0.4139,
+      "canceled": 0.5496,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    },
+    "3": {
+      "completed_merge": 0.5297,
+      "agreement_completion": 0.3829,
+      "canceled": 0.5997,
+      "collision": 0.0,
+      "ramp_end_violation": 0.0
+    }
+  },
+  "paired": [
+    {
+      "reference": "one_shot",
+      "candidate": "learned",
+      "metric": "completed_merge",
+      "mean_difference": 0.03546006944444444,
+      "ci95_low": 0.029078776041666667,
+      "ci95_high": 0.04201497395833333,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "learned",
+      "metric": "agreement_completion",
+      "mean_difference": -0.011848958333333333,
+      "ci95_low": -0.03164388020833333,
+      "ci95_high": -0.0009114583333333333,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "learned",
+      "metric": "canceled",
+      "mean_difference": 0.02309027777777778,
+      "ci95_low": 0.003514539930555556,
+      "ci95_high": 0.05768229166666667,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "learned",
+      "metric": "collision",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "learned",
+      "metric": "ramp_end_violation",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "matched_heuristic",
+      "metric": "completed_merge",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "matched_heuristic",
+      "metric": "agreement_completion",
+      "mean_difference": -0.03125,
+      "ci95_low": -0.035416666666666666,
+      "ci95_high": -0.027604166666666666,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "matched_heuristic",
+      "metric": "canceled",
+      "mean_difference": 0.04205729166666667,
+      "ci95_low": 0.03763020833333333,
+      "ci95_high": 0.046617838541666665,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "matched_heuristic",
+      "metric": "collision",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "matched_heuristic",
+      "metric": "ramp_end_violation",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "paper_cancel_merge_adapted",
+      "metric": "completed_merge",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "paper_cancel_merge_adapted",
+      "metric": "agreement_completion",
+      "mean_difference": -0.03125,
+      "ci95_low": -0.035416666666666666,
+      "ci95_high": -0.027604166666666666,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "paper_cancel_merge_adapted",
+      "metric": "canceled",
+      "mean_difference": 0.04205729166666667,
+      "ci95_low": 0.03763020833333333,
+      "ci95_high": 0.046617838541666665,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "paper_cancel_merge_adapted",
+      "metric": "collision",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "one_shot",
+      "candidate": "paper_cancel_merge_adapted",
+      "metric": "ramp_end_violation",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "learned",
+      "metric": "completed_merge",
+      "mean_difference": 0.03546006944444444,
+      "ci95_low": 0.029078776041666667,
+      "ci95_high": 0.04201497395833333,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "learned",
+      "metric": "agreement_completion",
+      "mean_difference": 0.019401041666666667,
+      "ci95_low": 0.00012044270833333389,
+      "ci95_high": 0.031727430555555554,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "learned",
+      "metric": "canceled",
+      "mean_difference": -0.018967013888888887,
+      "ci95_low": -0.03984700520833333,
+      "ci95_high": 0.015501302083333328,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "learned",
+      "metric": "collision",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "learned",
+      "metric": "ramp_end_violation",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 3,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "matched_heuristic",
+      "metric": "completed_merge",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "matched_heuristic",
+      "metric": "agreement_completion",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "matched_heuristic",
+      "metric": "canceled",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "matched_heuristic",
+      "metric": "collision",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "matched_heuristic",
+      "metric": "ramp_end_violation",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "one_shot",
+      "metric": "completed_merge",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "one_shot",
+      "metric": "agreement_completion",
+      "mean_difference": 0.03125,
+      "ci95_low": 0.027604166666666666,
+      "ci95_high": 0.035416666666666666,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "one_shot",
+      "metric": "canceled",
+      "mean_difference": -0.04205729166666667,
+      "ci95_low": -0.046617838541666665,
+      "ci95_high": -0.03763020833333333,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "one_shot",
+      "metric": "collision",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    },
+    {
+      "reference": "paper_cancel_merge_adapted",
+      "candidate": "one_shot",
+      "metric": "ramp_end_violation",
+      "mean_difference": 0.0,
+      "ci95_low": 0.0,
+      "ci95_high": 0.0,
+      "models": 1,
+      "scenarios": 7680
+    }
+  ],
+  "scope": "synthetic simulator; intervals are conditional on sampled scenarios"
+}
