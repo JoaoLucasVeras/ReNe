@@ -1,131 +1,234 @@
-# ReNe
+# ReNe: Learning When to Renegotiate in V2X Cooperative Merging
 
-**Learning When to Renegotiate in V2X Cooperative Merging**
+Joao Lucas Veras · CMPE 249 Intelligent Autonomous Systems, San José State University
 
-## Team
+- **Paper:** [`paper/main.pdf`](paper/main.pdf) (source: `paper/main.tex`)
+- **Video:** _link added after upload_
+- **Slides:** [`presentation/`](presentation/)
 
-- Joao Lucas Veras
+## What this is
 
-## Abstract
+Two connected cars can agree on a freeway merge over V2X. But the agreement can go bad before
+the merge happens: the partner brakes, a human driver cuts into the gap, or messages arrive late.
+ReNe asks whether a **learned** manager can decide when to **continue, cancel or renegotiate** an
+accepted merge agreement better than fixed rules, without reducing safety.
 
-ReNe, short for **renegotiate**, studies how connected automated vehicles should manage freeway-merge agreements after acceptance. Most cooperative-driving work emphasizes reaching the initial agreement, but an agreement that was safe when accepted can become unsafe or inefficient after a human-driven vehicle cuts into the target gap, a participant brakes, or a V2X message becomes delayed or stale. We will train a compact, risk-aware policy that chooses whether to **continue**, **cancel**, or **renegotiate** an accepted merge agreement. Low-level vehicle motion will remain rule-based, and a separate safety shield will override unsafe decisions. In simulation, the learned manager will be compared with perception-only merging, one-shot negotiation, and fixed-threshold cancellation under changing traffic and communication conditions. The main hypothesis is that learned lifecycle management can shorten failed agreements and avoid unnecessary cancellations without increasing safety violations.
+We built a simulator in which only the decision maker changes. All managers share the same V2X
+channel (delay 0–500 ms, loss 0–20%), predictor, safety shield and driving controller. We
+compared a MaskablePPO manager with three rules on 7,680 reserved test episodes per manager.
 
-## Research question
+**Main result (frozen test):**
 
-Can a learned, risk-aware agreement manager outperform fixed lifecycle rules by preserving valid cooperative merge agreements, abandoning doomed agreements earlier, and issuing useful counter-proposals under uncertain traffic and V2X communication?
+| Manager | Merges completed | Via the agreement | Cancelled | Collisions |
+|---|---:|---:|---:|---:|
+| B1 never cancel | 49.06% | **41.46%** | 54.17% | 0 |
+| B4 PPO (mean of 5 models) | 49.06% | 39.97% | 56.48% | 0 |
+| B2 published rule (adapted from Molina-Masegosa et al. 2026) | 49.06% | 38.33% | 58.37% | 0 |
+| B3 timing rule | 49.06% | 38.33% | 58.37% | 0 |
 
-## Planned implementation
+- PPO beats the published rule (+1.64 points of agreement merges, 95% CI [+0.42, +2.76]).
+- It loses to never-cancel (−1.49, [−2.70, −0.38]).
+- A one-change oracle explains why: only 2.8% of scenarios leave any room to beat never-cancel.
+- In an exploratory extension we changed the world so the decision matters (a yield-request
+  action, courteous traffic, onboard sensing). There the same learner gains **+18.3 points** of
+  completed merges over every rule.
 
-The minimum viable system will use `highway-env` or SUMO to simulate a freeway on-ramp merge. A learned high-level policy will observe traffic state, agreement state, and communication quality. It will select `continue`, `cancel`, or a bounded renegotiation action, while a rule-based safety layer enforces minimum gap and time-to-collision constraints. The project will evaluate safety, merge success, delay, comfort, agreement quality, communication cost, and generalization to unseen disturbances.
-## Repository link
+## Repository layout
 
-https://github.com/JoaoLucasVeras/ReNe
+```
+src/rene/            simulator and managers (installable package "rene")
+  envs/              on-ramp merge environment, geometry, 58-feature manager inputs
+  agreements/        agreement state, V2X channel, candidates, feasibility, revision, yield request
+  disturbances/      braking, cut-in (intent mismatch lives in the environment)
+  prediction/        rollout predictor (completes / fails / no completion)
+  safety/            shield (12 m gap, 2 s TTC, 0.8 s headway)
+  policies/          rule managers B1–B3 (rule_based.py, literature_cancellation.py)
+  evaluation/        test-grid manifest (conditions × ramp lengths × seeds)
+  metrics/           per-episode metrics, invalidity and counterfactual accounting
+configs/
+  env/               default.yaml (training), evaluation*.yaml (test grids), ext_E*.yaml (extension worlds)
+  agents/            ppo.yaml (MaskablePPO hyperparameters), rules.yaml
+  experiments/       train_final.yaml, final_eval.yaml, train_ext_E*.yaml, eval_ext_E*.yaml, smoke
+scripts/             training, evaluation, analysis and figure scripts (table below)
+tests/               252 unit and regression tests (pytest)
+models/ppo_final/    the five frozen PPO models (seed-1 … seed-5): model.zip, vec_normalize.pkl, metadata.json
+models/ppo_ext/      extension models: E1, E2, E3, E5, E6 × seeds 1–3, plus the E2 weight pilots
+results/summaries/   JSON summaries that every number in the paper is read from
+results/figures/     PNG figures and comparison GIFs
+paper/               LaTeX source, bibliography, vector figures and compiled PDF
+presentation/        slide deck source and speaking script
+docs/                protocol, freeze record, results write-ups and the project log
+```
 
-## Final result (November 18 2026)
+## Setup
 
-The final comparison is complete and reported as is: see
-[the final results](docs/FINAL_RESULTS.md). On reserved test seeds (7680 episodes per
-manager) every lifecycle manager completes the same share of merges (49.1%) with 0
-collisions and 0 ramp-end violations. Never cancelling voluntarily (B1) keeps the most
-agreements (41.5%); the learned MaskablePPO manager (40.0%) is significantly better
-than the paper-adapted cancellation rule (38.3%) but not better than B1; timing
-renegotiation (B3) adds nothing. In this simulator, cancellation timing does not change
-whether a merge succeeds. Baselines were frozen before the test seeds were run
-([baseline freeze](docs/BASELINE_FREEZE.md)).
-
-## Project progress and next steps
-
-Read [the project explained and its roadmap](docs/PROJECT_OVERVIEW_AND_ROADMAP.md)
-for a plain-language introduction, completed work and the path to completion.
-
-Start with the [project progress and decision log](docs/PROJECT_LOG.md) for completed
-work, decisions, open issues and the next session's handoff. Use the
-[roadmap and TODO tracker](docs/PROJECT_ROADMAP.md) for detailed milestone checklists.
-The [simulator audit](docs/SIMULATION_AND_METRIC_DEFINITIONS.md) identifies corrections
-required before research comparisons; the prototype has not passed that validation gate.
-
-## Implementation status
-
-The repository now contains a CPU-capable research prototype with:
-
-- A seeded Gymnasium lifecycle environment for an accepted freeway-merge agreement
-- Physical moving-gap and lane-transition geometry with stabilized merge completion
-- Timestamped delayed/lossy state delivery, received caches, and cancellation retries/acknowledgments/timeouts
-- Bounded braking, physical cut-in and physical intent mismatch with received-only residual evidence
-- Continue/cancel and acknowledged earlier/later timing revisions; next-gap/order-swap remain disabled
-- Shared received-state predictions, provisional paper-adapted cancellation and matched timing heuristic
-- A deterministic feasibility checker and safety shield
-- PPO training, paired evaluation, analysis, and worker-benchmark scripts
-- Automated lifecycle, feasibility, safety, environment, and reproducibility tests
-
-The custom environment is optimized for rapid agreement-management experiments. HighwayEnv's
-`merge-v1` remains the visual/reference simulator and can be used for later cross-validation.
-
-Step 3A's bounded geometry fixtures pass; see [the implementation and preview instructions](docs/STEP3A_PHYSICAL_MERGE.md).
-Step 3B's [communication and 35-feature shared input contract](docs/STEP3B_COMMUNICATION.md)
-passes its fixtures; old 22-feature models/normalizers are incompatible. Run
-`python scripts/trace_communication.py --delay-ms 800 --loss 0` to inspect messages
-and received state. Step 3C1 adds [bounded braking and its checks](docs/STEP3C1_BOUNDED_BRAKING.md);
-Step 3C2 adds a [physical cut-in and a 40-feature shared contract](docs/STEP3C2_PHYSICAL_CUT_IN.md).
-The November 12 [CPU integration and handoff](docs/CPU_TO_TRAINING_HANDOFF.md) adds
-53-feature input v4, timing proposals/execution and core metric repairs. Older
-checkpoints/normalizers are incompatible. November 13: input v5 adds a `NO_COMPLETION`
-prediction status; input v6 (56 features) adds a non-connected follower and a next-gap
-perception fallback; v7 (58 features) adds received front acceleration and sensed
-intruder lateral speed; rearward sensing is 120 m (see the project log). The current suite
-has 234 passing tests. Baselines are frozen in [BASELINE_FREEZE.md](docs/BASELINE_FREEZE.md);
-PPO uses MaskablePPO on CPU (GPU benchmarked slower). Ramp length follows the adopted protocol in
-[the experiment protocol](docs/EXPERIMENT_PROTOCOL.md) (train 260/270/290/300 m, held-out 280 m).
-The initial pilot's ramp failures prompted shared controller/rear-following repairs.
-Post-repair pilots of 144/384/96 episodes have no collisions/ramp departures in tested
-cases. Offline cancellation counterfactuals and paired analysis are implemented.
-CPU subprocess training/save/reload smokes pass; none is a final research result.
-Review [the experiment protocol](docs/EXPERIMENT_PROTOCOL.md) before substantive PPO.
-Tests, rule-based episodes and previews
-execute on the local CPU, without a GPU. Synthetic scenarios are not real-world validation.
-The full simulator-validation gate remains open. Do not interpret current runs
-as final baseline results or reuse pre-Step-3A checkpoints without revalidation.
-
-## Local setup
-
-Python 3.11 or 3.12 is recommended.
+You need Python 3.11 or newer; we used 3.12. Everything runs on CPU: in our benchmark, 8 CPU
+workers trained faster than an RTX 3060 Ti.
 
 ```powershell
 python -m venv .venv
-.\.venv\Scripts\Activate.ps1
-python -m pip install -e ".[dev]"
+.venv\Scripts\activate
+pip install -r requirements-lock.txt
+pip install -e ".[dev]"
+pytest
 ```
 
-The default PPO configuration uses CPU and does not require an NVIDIA GPU.
-Substantive training is gated while M2 remains open. Use
-`python scripts/training_preflight.py` for the 128-step CPU interface smoke;
-the development override in `train.py` does not validate the simulator.
+On Linux or macOS, activate with `source .venv/bin/activate`. `requirements-lock.txt` pins
+the exact versions we used. `pip install -e .` makes the `rene` package importable by the
+scripts.
 
-## Verify the project
+Quick check that the simulator runs (10 episodes, about 10 seconds):
 
 ```powershell
-python -m pytest
-ruff check src scripts tests
-python scripts/smoke_test.py --config configs/experiments/smoke.yaml
-python scripts/benchmark_workers.py --steps 2000
+python scripts/smoke_test.py
 ```
 
-## Train a small PPO manager
+## How to run
+
+All commands run from the repository root. Each script reads a YAML config and writes to
+`results/raw/…`.
+
+### Train (frozen study)
+
+Five models, 300,000 steps each, 8 CPU workers (`configs/experiments/train_final.yaml`).
+Training refuses to start without the acknowledgement flag, which marks the run as using our own
+unvalidated simulator. It also refuses to overwrite an existing model, so move the
+committed models aside or change `output_dir` first.
 
 ```powershell
-python scripts/train.py --config configs/experiments/train.yaml --seed 1 --timesteps 10000
+python scripts/train.py --config configs/experiments/train_final.yaml --seed 1 --acknowledge-unvalidated-simulator
 ```
 
-The full training budget in the configuration is a starting point, not a finalized research value.
+Repeat for seeds 2–5.
 
-## Evaluate and analyze
+### Evaluate (inference on the reserved test grid)
+
+The test grid is 192 conditions × 8 ramp lengths × seeds 1001–1005, which makes 7,680 episodes per
+manager (`configs/experiments/final_eval.yaml`).
 
 ```powershell
-python scripts/evaluate.py --config configs/experiments/final_eval.yaml --manager rule_cancel --episodes 100
-python scripts/evaluate.py --config configs/experiments/final_eval.yaml --manager heuristic_renegotiate --episodes 100
-python scripts/evaluate.py --config configs/experiments/final_eval.yaml --manager learned --model models/ppo_default/seed-1/model.zip --episodes 100
-python scripts/analyze.py --input results/raw --output results/summaries/latest
+python scripts/evaluate.py --manager one_shot --workers 8
+python scripts/evaluate.py --manager paper_cancel_merge_adapted --workers 8
+python scripts/evaluate.py --manager matched_heuristic --workers 8
+python scripts/evaluate.py --manager learned --model models/ppo_final/seed-1/model.zip --workers 8
 ```
 
-Before final experiments, review [the manual research steps](docs/MANUAL_STEPS.md) and approve the
-safety thresholds, oracle definition, reward weights, baseline rules, seeds, and test matrix.
+Manager names in code: B1 = `one_shot`, B2 = `paper_cancel_merge_adapted`,
+B3 = `matched_heuristic`, B4 = `learned`. Each run writes `episodes.csv` and `manifest.json` to
+`results/raw/final/<manager>-<timestamp>/`. Add `--episodes 20` for a short trial run, but note
+that it still writes into the output folder the analysis scripts read.
+
+**Model provenance check.** `evaluate.py` only loads a model whose recorded source fingerprint
+matches the current `src/` (a hash of the raw bytes of every `.py` file).
+
+- **Extension models (`models/ppo_ext/`):** these match the committed code (`b6b4de2e…`) and
+  load on a clean clone. Example:
+  `python scripts/evaluate.py --config configs/experiments/eval_ext_E6.yaml --manager learned --model models/ppo_ext/E6/seed-1/model.zip`.
+- **Frozen models (`models/ppo_final/`):** these record `3713ff79…`. That is the same code, but
+  hashed on a checkout whose files had Windows (CRLF) line endings, so `evaluate.py` refuses
+  them on a clean clone. Their test results are already in `results/summaries/final_report.json`.
+  `docs/EXTENSION_RESULTS.md` ("Provenance note") explains the mismatch.
+- **Line endings:** `.gitattributes` keeps `src/` in LF. If your fingerprint differs, check
+  `src/` out again.
+
+### Analyse
+
+```powershell
+python scripts/final_report.py --input results/raw/final --output results/summaries/final_report.json
+python scripts/oracle_headroom.py --workers 8
+python scripts/partner_cost.py --manager one_shot --workers 8
+python scripts/extension_report.py
+python scripts/decision_critical.py
+python scripts/paper_figures.py
+```
+
+`final_report.py` computes the rates and the paired hierarchical bootstrap: 1,000 draws that
+resample both PPO models and scenarios. `paper_figures.py` rebuilds the paper's vector figures
+from the JSON summaries alone, so it runs on a fresh clone.
+
+### Extension (post-freeze, exploratory)
+
+`scripts/run_extension.py` is a restartable driver. It runs these stages in order:
+
+1. Equivalence gate: with every new flag off, the simulator must reproduce the frozen results.
+2. E2 weight pilot.
+3. Write the per-world configs.
+4. Per-world oracle gate on development seeds.
+5. Train 3 seeds per surviving world and evaluate them on the test grid.
+6. Summarise.
+
+```powershell
+python scripts/run_extension.py --workers 14 --eval-workers 6
+python scripts/ext_report.py
+```
+
+The worlds are set by flags in `configs/env/ext_E*.yaml`:
+
+| World | Change |
+|---|---|
+| E1 | Curriculum |
+| E2 | Wasted-yield cost |
+| E3 | Yield-request action |
+| E4 | Later shield (skipped by the gate) |
+| E5 | Courteous follower and onboard sensing |
+| E6 | E2 + E3 + E5 combined |
+
+### Paper
+
+```powershell
+cd paper
+tectonic -X compile main.tex
+```
+
+Any TeX distribution with `IEEEtran` works (`pdflatex main && bibtex main && pdflatex main && pdflatex main`).
+
+## Where each number in the paper comes from
+
+| Paper item | Source file | Produced by |
+|---|---|---|
+| Table I, Fig. 2, Fig. 4, Sec. V (rates, per-seed, by ramp, held-out 280 m) | `results/summaries/final_report.json` (`overall`, `learned_by_seed`, `by_ramp_end_m`) | `scripts/final_report.py` |
+| Fig. 3 and all paired CIs in Sec. V | `results/summaries/final_report.json` (`paired`) | `scripts/final_report.py` |
+| Sec. VII oracle (161 scenarios, 2.8%, +0.9 / +1.9, 108 delay / 53 cancel, none captured) | `results/summaries/extension_report.json` (`oracle_overall`, `headroom_*`) | `scripts/oracle_headroom.py` → `scripts/extension_report.py` |
+| Sec. VII partner cost (4.4 s vs 4.6 s) | `results/summaries/extension_report.json` (`partner_cost_by_manager`) | `scripts/partner_cost.py` → `scripts/extension_report.py` |
+| Sec. VII decision-critical set (593 scenarios, 72.9 / 53.6 / 32.4%) | `results/summaries/ext/decision_critical.json` | `scripts/decision_critical.py` |
+| Table II, Fig. 5, Sec. VIII (PPO − B1 per world, E6 vs B2, wasted yield) | `results/summaries/ext/E1.json` … `E6.json` | `scripts/final_report.py` on each world's runs |
+| Fig. 5 oracle bars, E4 gate, E2 weight | `results/summaries/ext/extension_summary.json` (`oracle_test`, `oracle_dev`, `driver`) | `scripts/run_extension.py` → `scripts/ext_report.py` |
+| Sec. VI ablations A1–A4 (development seeds, before the freeze) | `docs/PROJECT_LOG.md`, `docs/STEP3*.md`, `docs/CPU_TO_TRAINING_HANDOFF.md` | `scripts/measure_decision_window.py`, `scripts/cpu_pilot.py`, `scripts/audit_simulator.py` |
+| Sec. IV compute benchmark (143/198/208 vs 123/176/182 transitions/s) | `docs/PROJECT_LOG.md` | `scripts/benchmark_training.py`, `scripts/benchmark_workers.py` |
+| Figures 2–5 (PDF) | `paper/figures/*.pdf` | `scripts/paper_figures.py` |
+
+The written results are in `docs/FINAL_RESULTS.md` (frozen study) and
+`docs/EXTENSION_RESULTS.md` (extension). The protocol, the frozen baselines and the freeze
+fingerprint are recorded in `docs/EXPERIMENT_PROTOCOL.md` and `docs/BASELINE_FREEZE.md`.
+
+**Raw episode logs.** The per-episode CSVs (`results/raw/`, about 250 MB) are not committed.
+Re-running the evaluation commands above regenerates them. The scenarios are seeded, so the
+same code and models give the same episodes; every run also records the source fingerprint.
+
+## Protocol in brief
+
+- **Frozen before testing:** the baselines, reward, input contract (v7) and test protocol were
+  fixed before test seeds 1001–1005 were first used.
+- **Ramp lengths:** PPO trains on 260, 270, 290 and 300 m. 280 m is held out, 320 m is an edge
+  case, and 240 and 400 m are controls.
+- **Fairness:** all managers see identical scenarios, and differences are paired.
+- **Extension:** designed after the frozen results were seen, so it is labelled exploratory.
+
+## Commit history
+
+The history follows the project in order:
+
+1. Simulator steps (physical merge, V2X channel, braking, cut-in).
+2. Development ablations.
+3. Baseline freeze.
+4. Final training and evaluation (November 18–19, 2026).
+5. Oracle and partner-cost analysis.
+6. The E1–E6 extension.
+7. The paper.
+
+`docs/PROJECT_LOG.md` records each decision and why it was made.
+
+## AI use
+
+AI assistants helped write code, analysis scripts and text. Every reported number is read from
+the files above, and every reference in the paper was checked against publisher records.
