@@ -1,0 +1,416 @@
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{amsmath}
+\usepackage{siunitx}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cite}
+
+% ---- Fill in before submission -------------------------------------------
+\newcommand{\videourl}{https://youtu.be/VIDEO-LINK-HERE}
+% --------------------------------------------------------------------------
+\newcommand{\repourl}{https://github.com/JoaoLucasVeras/ReNe}
+\newcommand{\pp}{\,pts}
+
+\begin{document}
+
+\title{ReNe: Learning When to Renegotiate\\in V2X Cooperative Merging}
+
+\author{\IEEEauthorblockN{Joao Lucas Veras}
+\IEEEauthorblockA{CMPE 249 Intelligent Autonomous Systems, San Jos\'e State University\\
+Code: \url{\repourl}\quad Video: \url{\videourl}}}
+
+\maketitle
+
+\begin{abstract}
+Connected vehicles can agree on a freeway merge over V2X before it happens, but the
+agreement can go bad before it is executed: the partner brakes, a human driver cuts in,
+or messages arrive late. We ask whether a learned manager can decide when to continue,
+cancel or renegotiate an accepted merge agreement better than fixed rules, without
+reducing safety. We build a simulator in which only the decision maker varies:
+all managers share the V2X channel (delay up to \SI{500}{ms}, loss up to 20\%), the
+predictor, the safety shield and the driving controller. We compare a MaskablePPO
+manager with never-cancel, an adaptation of a 2026 published cancellation rule, and a
+timing heuristic on 7,680 reserved test episodes per manager. All managers complete the
+same share of merges (49.1\%) with zero collisions. PPO keeps significantly more
+agreements than the published rule (+1.6\pp, 95\% CI [+0.4, +2.8]) but significantly
+fewer than never cancelling ($-1.5$\pp, [$-2.7$, $-0.4$]). A one-change oracle shows why:
+only 2.8\% of the decision-window scenarios leave any room to beat never-cancel, and
+cancelling never adds a merge. When we change the world so that the decision matters
+(an action that asks the rear car for more room, courteous traffic and onboard
+cross-checking of messages), the same learner gains +18.3 points of completed merges over
+every rule. Our claim is that the value of learned agreement management is bounded by
+the decision headroom of the scenario, which should be measured before training.
+\end{abstract}
+
+\section{Introduction}
+
+Vehicle-to-everything (V2X) messages let a merging car negotiate with the vehicles
+around it: it requests a gap and a time, and the partners accept or reject
+\cite{wang2024negotiation,deng2025conflictcharts}. Research has focused on reaching
+that agreement. Less is known about what to do \emph{after} it is accepted. In the
+seconds before the merge, the front partner may brake, a non-connected driver may take
+the gap, or a partner may slow down while still broadcasting its old plan, all seen
+through delayed and lossy messages. Molina-Masegosa et al.\ recently introduced an
+explicit cancellation state and a rule for ending a maneuver coordination that no
+longer pays off \cite{molina2026cancel}. Cancellation is therefore no longer new; the
+open question is whether \emph{learning} when to keep, cancel or revise an agreement
+helps.
+
+\textbf{Research question.} Can a learned agreement manager decide when to continue,
+cancel or renegotiate an accepted merge agreement better than fixed rules, without
+reducing safety?
+
+\textbf{Claim.} In our simulator the answer depends on the scenario, not the learner.
+Learning beats the published rule but not never-cancel, because the scenarios leave
+almost no decision headroom; when the world is changed so that headroom exists, the
+same learner captures most of it.
+
+\textbf{Contributions.}
+(1) A controlled testbed in which only the agreement manager varies, with a common
+V2X channel, predictor, shield and controller, and a fixed protocol with held-out
+ramp lengths and reserved test seeds.
+(2) A paired comparison of PPO against three rules, including an adaptation of
+\cite{molina2026cancel}, with hierarchical bootstrap intervals.
+(3) A set of development ablations that each exposed a design flaw (shield dominance,
+worthless agreements, a free timing advantage) that training curves did not show.
+(4) A one-change oracle that measures decision headroom, and an exploratory extension
+showing that learning helps only in worlds where that headroom exists.
+
+\section{Related Work}
+
+\textbf{Explicit negotiation.} Wang et al.\ formalize request and response conditions
+with conflict analysis and validate them on real vehicles \cite{wang2024negotiation},
+and study shared motion intent under imperfect delivery \cite{wang2024intent}. Deng et
+al.\ derive a negotiation protocol from conflict charts \cite{deng2025conflictcharts}.
+Iwashina et al.\ evaluate a utility-based acceptance scheme in congestion
+\cite{iwashina2024acceptance}. These works decide whether and how to \emph{form} an
+agreement; their managers are rules.
+
+\textbf{Cancellation.} Molina-Masegosa et al.\ add a cancellation state, messages and a
+rule that cancels when the host loses its maneuver incentive \cite{molina2026cancel}.
+It is the closest work and the source of our main baseline (B2).
+
+\textbf{Learning for cooperation.} Hyeon et al.\ use multi-agent RL to decide platoon
+participation in agreement-seeking cooperation \cite{hyeon2023platoon}, and Fang et al.\
+build an LLM-driven cooperative decision framework with negotiation
+\cite{fang2025codrivingllm}. Both learn \emph{whether to cooperate}; neither manages an
+agreement after acceptance under V2X impairments. We use PPO \cite{schulman2017ppo}
+with invalid-action masking \cite{huang2022masking} from Stable-Baselines3
+\cite{raffin2021sb3} on a Gymnasium environment \cite{towers2024gymnasium}, and keep
+safety in a separate shield in the spirit of \cite{alshiekh2018shielding}.
+
+\textbf{Gap.} No surveyed work compares a learned post-acceptance manager with a
+literature cancellation rule under identical traffic, communication and safety layers.
+
+\section{Method}
+
+\begin{figure}[t]
+\centering
+\begin{tikzpicture}[
+  box/.style={draw, rounded corners=2pt, align=center, font=\scriptsize,
+              minimum height=7mm, text width=18.5mm, fill=gray!8},
+  hot/.style={box, fill=orange!18, draw=orange!70!black, thick},
+  >=Stealth, node distance=4mm and 2.2mm]
+\node[box] (sim) {On-ramp\\simulator};
+\node[box, right=of sim] (v2x) {V2X channel\\delay, loss};
+\node[box, right=of v2x] (pred) {58 inputs +\\rollout predictor};
+\node[hot, below=of pred] (mgr) {Agreement\\manager B1--B4};
+\node[box, left=of mgr] (shield) {Safety shield\\gap, TTC, headway};
+\node[box, left=of shield] (ctrl) {Shared driving\\controller};
+\draw[->] (sim) -- (v2x);
+\draw[->] (v2x) -- (pred);
+\draw[->] (pred) -- (mgr);
+\draw[->] (mgr) -- (shield);
+\draw[->] (shield) -- (ctrl);
+\draw[->] (ctrl) -- (sim);
+\end{tikzpicture}
+\caption{Pipeline. Only the highlighted manager changes between methods; every other
+block, including the shield, is identical.}
+\label{fig:pipeline}
+\end{figure}
+
+\textbf{Scenario.} A merging car on an on-ramp has an accepted agreement with a front
+and a rear partner on the freeway to merge into the gap between them (merge point
+\SI{200}{m}, merge zone from \SI{175}{m}, ramp ending at 240--\SI{400}{m}). A
+non-connected follower drives behind the rear partner. After acceptance one of four
+events occurs at $t=\SI{5}{s}$: none, the front partner brakes, a non-connected car cuts
+into the gap, or the front partner slows while still broadcasting its old plan (intent
+mismatch). The episode lasts \SI{20}{s}; physics runs at \SI{0.2}{s} and the manager
+decides once per second.
+
+\textbf{Communication and inputs.} Partners broadcast timestamped state beacons every
+\SI{0.1}{s} over a channel with fixed delay and independent packet loss; cancellation
+and revision messages are retried until acknowledged. Every manager receives the same
+58 inputs, built only from received or locally sensed data (forward \SI{60}{m},
+rearward \SI{120}{m}), and the same rollout predictor, which forecasts whether keeping
+the agreement, falling back to another gap, or shifting the merge by $\pm$\SI{1}{s} will
+complete safely, fail, or never complete.
+
+\textbf{Shield and controller.} A shield cancels the agreement whenever the target slot
+violates a \SI{12}{m} gap, \SI{2}{s} time-to-collision or \SI{0.8}{s} headway, and turns
+infeasible renegotiation requests into cancellations. After a cancellation the car
+seeks the next gap. The rear partner yields to the merging car only while it holds the
+agreement, and non-cooperating traffic closes gaps to its natural headway, so an
+agreement has physical value.
+
+\textbf{Managers.} B1 \emph{never cancel} always requests CONTINUE (the shield may
+still cancel). B2 \emph{published rule} adapts \cite{molina2026cancel} to merging: it
+cancels when the predictor says the agreement will fail and the fallback will
+complete; the original optional lane-change incentive is replaced by this
+keep-versus-fallback comparison, a documented adaptation rather than a reproduction.
+B3 \emph{timing rule} is B2 plus a $\pm$\SI{1}{s} revision when it is predicted to
+finish earlier. B4 is MaskablePPO (MLP $128{\times}128$) choosing CONTINUE, CANCEL or a
+feasible $\pm$\SI{1}{s} revision; masks only hide infeasible revisions, which the rules
+also cannot choose. The reward is $+20$ for any completed merge, $-100$ for a collision
+or ramp-end failure, and small penalties for near-collisions, time in an invalid
+agreement, cancellation, messages and harsh acceleration. A completed merge earns the
+same reward whether it uses the agreement or not.
+
+\section{Experimental Protocol}
+
+\textbf{Test grid.} 3 traffic densities $\times$ 4 delays (0, 100, 300,
+\SI{500}{ms}) $\times$ 4 loss rates (0, 5, 10, 20\%) $\times$ 4 disturbances = 192
+conditions, at 8 ramp lengths and 5 reserved seeds (1001--1005): 7,680 episodes per
+manager. PPO is trained on ramp lengths 260, 270, 290 and \SI{300}{m} only;
+\SI{280}{m} is held out, \SI{320}{m} is an edge case, and 240 and \SI{400}{m} are
+controls where earlier sweeps showed no decision window.
+
+\textbf{Training.} Five PPO models (seeds 1--5), \num{300000} steps each, on 8 CPU
+workers. The budget comes from a pilot on development seeds in which validation
+performance stopped improving near \num{106000} steps. A benchmark found the CPU faster
+than an RTX~3060~Ti at 4, 8 and 12 workers (143/198/208 versus 123/176/182
+transitions/s) because simulation, not the small network, dominates.
+
+\textbf{Fairness and statistics.} Baselines, reward and protocol were frozen before the
+test seeds were first used. All managers run the same scenarios. We report paired
+differences with 95\% hierarchical bootstrap intervals that resample both PPO models and
+scenarios (1,000 draws).
+
+\textbf{Metrics.} \emph{Merges}: the car reached the lane. \emph{Agreement merges}: it
+did so through the original agreement. Also cancellations, collisions and ramp-end
+failures.
+
+\section{Results}
+
+\begin{table}[t]
+\caption{Test results, 7,680 episodes per manager (PPO: mean of five models).}
+\label{tab:main}
+\centering\small
+\begin{tabular}{@{}lrrrr@{}}
+\toprule
+Manager & Merges & Agreement & Cancelled & Coll. \\
+\midrule
+B1 never cancel   & 49.06 & \textbf{41.46} & 54.17 & 0 \\
+B4 PPO            & 49.06 & 39.97 & 56.48 & 0 \\
+B2 published rule & 49.06 & 38.33 & 58.37 & 0 \\
+B3 timing rule    & 49.06 & 38.33 & 58.37 & 0 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/final_overall.pdf}
+\caption{All managers complete the same share of merges; they differ only in how many
+merges use the agreement. Dots: the five PPO models.}
+\label{fig:overall}
+\end{figure}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/final_differences.pdf}
+\caption{Paired differences with 95\% bootstrap intervals. Completed merges differ by
+at most 0.02 points for every pair and are omitted.}
+\label{fig:diff}
+\end{figure}
+
+Table~\ref{tab:main} and Fig.~\ref{fig:overall} give the main result. Every manager
+completes 49.06\% of merges, and none causes a collision or a ramp-end failure. The
+managers differ only in \emph{how} the car merges. Never cancelling keeps the most
+agreements. PPO keeps 1.64 points more than the published rule
+(Fig.~\ref{fig:diff}; CI [+0.42, +2.76]) and 1.49 fewer than never-cancel
+([$-2.70$, $-0.38$]); its five models range from 38.1\% to 41.2\%. B3 is identical to
+B2 in every episode: no $\pm$\SI{1}{s} revision was ever predicted to help. The order is
+the same on the held-out \SI{280}{m} ramp (B1 43.3\%, PPO 41.7\%, B2 37.9\%), and all
+managers tie at the edge and control lengths (Fig.~\ref{fig:ramp}).
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/final_by_ramp.pdf}
+\caption{Agreement merges by ramp length. Managers differ only between 260 and
+\SI{300}{m}, including the held-out \SI{280}{m}.}
+\label{fig:ramp}
+\end{figure}
+
+\textbf{The disturbance decides whether a car merges.} Merge rates are 100\% with no
+disturbance, 62.5\% under intent mismatch, 29.6\% under braking and 4.2\% under a
+cut-in, for every manager. The manager only chooses between merging with the partners
+and merging alone, so each voluntary cancellation can only turn an agreement merge into
+a solo merge or a failure.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/worlds.pdf}
+\caption{Change versus never-cancel (B1) in each world of the extension
+(Sec.~\ref{sec:ext}), 7,680 test episodes per manager, 95\% bootstrap intervals (PPO:
+three models). Bars: one-change oracle on the 260--\SI{320}{m} test scenarios, an upper
+reference that PPO can exceed because it may act more than once.}
+\label{fig:worlds}
+\end{figure*}
+
+\section{Ablations and Development Measurements}
+
+Each measurement below used development seeds only and changed the design before the
+freeze. Together they explain why the final setup looks as it does.
+
+\textbf{A1: the shield made every decision.} In the first 972-scenario sweep, B1 and B2
+ended identically in all 972 scenarios because every B2 cancellation came from the
+shield. About 93\% of the predictor's ``unknown'' forecasts were safe runs that never
+merged. Adding a \emph{no-completion} status and a next-gap fallback raised the number of a
+random policy's early cancellations that still ended in a merge from 2 to 369 of 972, and making the predictor
+use received acceleration and cut-in lateral speed flagged failures 1--\SI{6}{s} before
+the shield in 28 of 30 traced cases.
+
+\textbf{A2: decisions matter only on some ramp lengths.} The share of scenarios in which
+B2 differs from B1 is 0\% at \SI{240}{m}, 3.9--10.8\% between 260 and \SI{300}{m}, 2.6\%
+at \SI{320}{m} and 0\% at \SI{400}{m}. Short ramps leave no reachable alternative; long
+ramps let even a late cancellation find another gap; cut-ins never leave a window. This
+sweep defined the ramp protocol.
+
+\textbf{A3: agreements had no value.} Early PPO pilots cancelled all 768 validation
+agreements yet completed more merges than B2 (344 vs.\ 299), because an accepted
+agreement changed nothing physically. Making the rear partner yield only while it holds
+the agreement, and letting other traffic close gaps, removed this shortcut: the next
+pilot kept 232 agreements against 220 for B2.
+
+\textbf{A4: a free timing advantage.} B3 requested an earlier merge at $t=0$ in all
+2,304 pilot episodes, gaining from merging before the disturbance rather than from
+reacting to it. Moving the start of the merge zone from 140 to \SI{175}{m} made the
+nominal plan the earliest feasible one, after which B3 equals B2.
+
+The reward curves looked healthy throughout; the always-cancel policy of A3 had the
+highest reward. All four problems were found by controlled measurement.
+
+\section{Why Never-Cancel Wins: Decision Headroom}
+
+\textbf{One-change oracle.} For each of the 5,760 test scenarios on the 260--\SI{320}{m}
+ramps, we replay B1 and, at every step with an active agreement, copy the simulator,
+apply each alternative action once (cancel or a feasible $\pm$\SI{1}{s} revision), let
+the copy continue as B1, and keep the best outcome. The oracle uses the true future and
+is an upper reference, not a policy. It reproduces B1 exactly when it changes nothing.
+It beats B1 in only 161 scenarios (2.8\%): +0.9 points of merges and +1.9 points of
+agreement merges. In 108 of them a \SI{1}{s} delay turns a solo merge into an agreement
+merge; in 53 (\SI{320}{m}, braking) a cancellation turns a failure into a solo merge.
+No manager captured any of the 161.
+
+\textbf{Where managers differ.} All differences between managers occur in 593 of the
+7,680 test scenarios (7.7\%); on the other 7,087 every manager produces B1's outcome.
+Within these 593, agreement merges are 72.9\% for B1, 53.6\% for PPO and 32.4\% for
+B2. This subset is chosen with test outcomes and is descriptive only.
+
+\textbf{Partner cost.} Holding a deal that later fails costs the rear partner about
+\SI{4.4}{s} of yielding per episode under B1, and slightly more under B2
+(\SI{4.6}{s}): cancelling early does not reduce wasted cooperation.
+
+The main result is therefore explained by a near-absent ceiling, not by a weak
+learner: never-cancel is within 2 points of a clairvoyant single-change policy.
+
+\section{Extension: When Does the Decision Matter?}
+\label{sec:ext}
+
+We then changed the world, behind configuration flags that reproduce the frozen
+simulator exactly when off (verified on all 7,680 episodes for each rule and 1,920 per
+PPO model, with zero outcome and reward mismatches). This study is post-freeze and
+exploratory: it uses three PPO seeds per variant, and the gating choices used only
+development seeds. The variants are:
+E1, a curriculum that oversamples conditions with oracle headroom;
+E2, a reward cost for partner yielding wasted on failed deals (weight 2, chosen on
+development seeds);
+E3, a \textsc{request\_yield} action that asks the rear partner over V2X for a larger
+opening, with a matched rule (B3+yield) that can use it;
+E4, a later shield (\SI{6}{m}, \SI{1}{s}, \SI{0.4}{s});
+E5, a follower that is courteous with probability 0.5, plus onboard cross-checking of
+the front car's acceleration given to all managers;
+E6, all of E2, E3 and E5.
+E1 and E2 keep the frozen world. For each new world (E3--E6) we first measured the
+one-change oracle on development seeds and trained only where it beat B1 by at least 3
+points. E4 was skipped: under the late shield B1 still never collided, so there was no
+unsafe outcome to avoid, and the oracle gained only 1.9 points of agreement merges.
+
+\begin{table}[t]
+\caption{PPO minus B1 in each world (points, 95\% CI).}
+\label{tab:ext}
+\centering\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+World & Merges & Agreement merges \\
+\midrule
+E1 curriculum      & $-0.2$ [$-0.3$, 0.0]   & $-1.7$ [$-3.7$, $-0.5$] \\
+E2 costly deals    & $-0.4$ [$-0.8$, 0.0]   & $-2.6$ [$-5.1$, $-0.7$] \\
+E3 yield action    & +9.0 [+8.4, +9.7]      & +0.4 [$-5.8$, +3.9] \\
+E5 courtesy+sense  & +3.6 [+2.9, +4.2]      & $-1.2$ [$-3.2$, $-0.1$] \\
+E6 combined        & \textbf{+18.3} [+15.2, +23.0] & +4.3 [$-1.2$, +13.9] \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Fig.~\ref{fig:worlds} and Table~\ref{tab:ext} show the pattern. Where the oracle finds
+little room (E1, E2), PPO stays at or slightly below B1, even when trained on the
+scenarios that matter. Where room exists, PPO gains completed merges: +9.0 points in E3
+(more than the one-change oracle's +7.5), +3.6 of a possible +12.6 in E5, and +18.3 of
++26.3 in E6. No rule gains a single merge in any world. In E6, PPO also keeps 8.4 more
+agreement merges than the published rule ([+2.9, +18.2]) and wastes \SI{1.5}{s} of
+partner yielding per episode against \SI{5.0}{s} for B1. E2 is a trade-off rather than
+a win: PPO wastes 14\% less partner time than B1 but makes 2.6 fewer agreement merges.
+No manager collided in any world.
+
+\section{Failure Analysis and Limitations}
+
+\textbf{Negative result.} Our hypothesis, that learning would keep valid deals, drop
+doomed ones earlier and beat fixed rules, fails in the frozen world: the simplest rule
+wins. Early cancellation, the behavior both the published rule and PPO add, never gains
+a merge there, and the shield already removes its safety benefit.
+
+\textbf{Learner variance.} PPO models trained with different seeds differ by up to 3.1
+points in the frozen world and up to 14.6 points in E6 (agreement merges 43.8\% vs.\
+58.4\%), so single-seed results would be misleading.
+
+\textbf{Where the method fails.} Cut-ins leave no decision window at any ramp length;
+all managers merge in only 4.2\% of them. A later shield did not create headroom,
+because never-cancel was already collision-free under it.
+
+\textbf{Limitations.} The simulator has one pair of lanes, idealized local sensing and
+an abstract V2X channel without a radio stack. Outcomes depend strongly on geometry
+(ramp length, disturbance time), and the cooperative rear partner and gap-closing
+traffic, though fixed before the freeze, shape the result. B2 adapts a lane-change
+cancellation rule to merging and is not an exact reproduction. Renegotiation is limited
+to $\pm$\SI{1}{s} timing (and the yield request in the extension). Zero observed
+collisions does not bound risk in unsampled scenarios. The extension was designed after
+seeing the frozen results and uses three seeds per variant.
+
+\section{Conclusion}
+
+A learned manager for accepted V2X merge agreements beats a published cancellation rule
+but not never-cancel in our testbed, because that testbed leaves almost no decision to
+make: a clairvoyant single change improves only 2.8\% of decision-window scenarios.
+When the world offers real alternatives (asking the partner for room, courteous
+traffic, better sensing), the same learner captures most of the available gain and
+beats every rule by up to 18 points of completed merges. Before training a decision
+policy, measure the decision headroom of the scenario. Future work should test reactive
+multi-agent traffic, richer renegotiation such as next-gap selection and merge-order
+swaps, and a realistic V2X stack.
+
+\section*{Reproducibility and AI Use}
+Code, trained models, raw episode logs and the scripts that produce every number and
+figure are in the repository (see its README for the mapping). AI assistants were used
+for coding, analysis scripts and editing; all reported numbers are read from the
+repository's result files, and all references were checked against publisher records.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+
+\end{document}
