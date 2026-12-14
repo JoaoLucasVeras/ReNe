@@ -3,7 +3,7 @@
 Joao Lucas Veras · CMPE 249 Intelligent Autonomous Systems, San José State University
 
 - **Paper:** [`paper/main.pdf`](paper/main.pdf) (source: `paper/main.tex`)
-- **Video:** _link added after upload_
+- **Video:** [2-minute demo (Google Drive)](https://drive.google.com/file/d/1CWhKHuawRmdx1qfDyC7nFmWR67sVM2L7/view?usp=sharing)
 - **Slides:** [`presentation/`](presentation/)
 
 ## What this is
